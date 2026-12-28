@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Generator Powtórek i Testów – Klasa 5 (v3)</title>
+  <title>Generator Powtórek i Testów – Klasa 5 (v5)</title>
   <style>
     /* ==================== RESET I ZMIENNE ==================== */
     *, *::before, *::after {
@@ -19,6 +19,7 @@
       --text-muted: #475569;
       --primary: #2563eb;
       --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
       --success: #059669;
       --success-hover: #047857;
       --danger: #dc2626;
@@ -27,6 +28,8 @@
       --amber-text: #92400e;
       --green-bg: #d1fae5;
       --green-text: #065f46;
+      --math-bg: #f0f9ff;
+      --math-border: #0284c7;
       --radius: 14px;
     }
 
@@ -44,7 +47,7 @@
     /* ==================== GŁÓWNY KONTENER (1 KOLUMNA) ==================== */
     .container {
       width: 100%;
-      max-width: 820px;
+      max-width: 840px;
       margin: 0 auto;
       padding: 16px;
     }
@@ -192,6 +195,48 @@
       flex: 1 1 240px;
     }
 
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .two-col-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ==================== MODUŁY SPECJALNE (CHECKBOXY) ==================== */
+    .modules-box {
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .module-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .module-option input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
     /* ==================== PRZYCISKI ==================== */
     .btn {
       display: inline-flex;
@@ -270,7 +315,7 @@
     .dropzone:hover,
     .dropzone.dragover {
       border-color: var(--primary);
-      background: #eff6ff;
+      background: var(--primary-soft);
     }
 
     .dropzone-main {
@@ -407,11 +452,11 @@
     /* ==================== SUWAKI PYTAŃ ==================== */
     .sliders-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
     }
 
-    @media (max-width: 560px) {
+    @media (max-width: 680px) {
       .sliders-grid {
         grid-template-columns: 1fr;
       }
@@ -531,15 +576,25 @@
       line-height: 1.7;
     }
 
+    /* Sekcje notatki */
     .note-block {
-      margin-bottom: 16px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .note-block:last-child {
+      border-bottom: none;
     }
 
     .note-block h3 {
-      margin: 0 0 6px 0;
-      font-size: 1.05rem;
-      font-weight: 700;
+      margin: 0 0 8px 0;
+      font-size: 1.08rem;
+      font-weight: 800;
       color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .note-block ul {
@@ -548,12 +603,189 @@
     }
 
     .note-block li {
-      margin-bottom: 5px;
+      margin-bottom: 6px;
       font-size: 0.94rem;
     }
 
+    .example-box {
+      margin-top: 10px;
+      padding: 10px 14px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: #451a03;
+    }
+
+    /* Schemat blokowy ze strzałkami */
+    .flowchart {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .flow-step {
+      background: #eff6ff;
+      border: 1.5px solid #93c5fd;
+      color: #1e3a8a;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 8px;
+    }
+
+    .flow-arrow {
+      font-weight: 800;
+      color: #2563eb;
+      font-size: 1rem;
+    }
+
+    /* ==================== MATEMATYKA: WZORY I PRZYKŁADY ==================== */
+    .special-section {
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 2px solid #cbd5e1;
+    }
+
+    .special-section-title {
+      margin: 0 0 14px 0;
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .formula-card {
+      background: #ffffff;
+      border: 1.5px solid #bae6fd;
+      border-left: 5px solid var(--math-border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .formula-name {
+      margin: 0 0 8px 0;
+      font-size: 1rem;
+      font-weight: 800;
+      color: #0c4a6e;
+    }
+
+    .formula-box {
+      display: inline-block;
+      background: var(--math-bg);
+      border: 1.5px solid #7dd3fc;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #0369a1;
+      letter-spacing: 0.02em;
+      margin-bottom: 8px;
+    }
+
+    .formula-explanation {
+      margin: 0 0 10px 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .formula-example {
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+    }
+
+    .formula-example-title {
+      font-weight: 700;
+      color: var(--text);
+      margin: 0 0 6px 0;
+    }
+
+    .formula-steps {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    .formula-steps li {
+      margin-bottom: 4px;
+    }
+
+    /* ==================== HISTORIA: OŚ CZASU ==================== */
+    .timeline {
+      position: relative;
+      margin: 10px 0 0 8px;
+      padding-left: 22px;
+      border-left: 3px solid #2563eb;
+    }
+
+    .timeline-item {
+      position: relative;
+      margin-bottom: 14px;
+    }
+
+    .timeline-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .timeline-dot {
+      position: absolute;
+      left: -30px;
+      top: 4px;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #2563eb;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 2px #2563eb;
+    }
+
+    .timeline-date {
+      display: inline-block;
+      background: #dbeafe;
+      color: #1e40af;
+      font-weight: 800;
+      font-size: 0.84rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 3px;
+    }
+
+    .timeline-event {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+
+    /* ==================== ANGIELSKI: TABELA SŁÓWEK ==================== */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      margin-top: 8px;
+    }
+
+    .data-table th,
+    .data-table td {
+      border: 1px solid #cbd5e1;
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .data-table th {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* ==================== SŁOWNICZEK ==================== */
     .glossary-box {
-      margin-top: 18px;
+      margin-top: 20px;
       padding: 14px 16px;
       background: #f8fafc;
       border: 1.5px solid #94a3b8;
@@ -577,14 +809,15 @@
       font-size: 0.92rem;
     }
 
+    /* ==================== TEST: CZĘŚCI I PYTANIA ==================== */
     .test-part-title {
-      margin: 18px 0 12px 0;
-      font-size: 0.85rem;
+      margin: 20px 0 12px 0;
+      font-size: 0.86rem;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--text);
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1.5px solid #94a3b8;
       padding-bottom: 4px;
     }
 
@@ -593,7 +826,7 @@
     }
 
     .question-item {
-      margin-bottom: 16px;
+      margin-bottom: 18px;
     }
 
     .question-text {
@@ -622,6 +855,16 @@
       }
     }
 
+    /* Tabela Prawda / Fałsz */
+    .tf-cell {
+      width: 96px;
+      text-align: center !important;
+      white-space: nowrap;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    /* Linie do pisania */
     .answer-lines {
       margin-top: 6px;
       width: 100%;
@@ -631,6 +874,22 @@
       height: 28px;
       border-bottom: 1px dotted #64748b;
       width: 100%;
+    }
+
+    /* Kratka matematyczna (5mm grid) */
+    .math-grid {
+      margin-top: 8px;
+      width: 100%;
+      height: 45mm;
+      border: 1px solid #94a3b8;
+      border-radius: 4px;
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(to right, #cbd5e1 1px, transparent 1px),
+        linear-gradient(to bottom, #cbd5e1 1px, transparent 1px);
+      background-size: 5mm 5mm;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
     }
 
     .key-item {
@@ -658,7 +917,7 @@
       html, body {
         background: #ffffff !important;
         color: #000000 !important;
-        font-size: 11pt !important;
+        font-size: 10.5pt !important;
       }
 
       .container {
@@ -693,12 +952,18 @@
         display: none !important;
       }
 
-      .glossary-box {
-        background: #f8fafc !important;
-        border: 1px solid #000000 !important;
-        border-left: 4px solid #000000 !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
+      .example-box,
+      .flow-step,
+      .formula-card,
+      .formula-box,
+      .formula-example,
+      .timeline-date,
+      .timeline-dot,
+      .glossary-box,
+      .data-table th,
+      .math-grid {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
       }
 
       .answer-line {
@@ -719,7 +984,7 @@
     <header class="app-header no-print">
       <div class="app-title-wrap">
         <h1 class="app-title">Generator Powtórek i Testów – Klasa 5</h1>
-        <span class="version-badge">v3</span>
+        <span class="version-badge">v5</span>
       </div>
       <div id="apiStatusBadge" class="status-badge missing">
         <span class="status-dot"></span>
@@ -734,7 +999,7 @@
       <div class="field-group">
         <label for="apiKeyInput" class="field-label">Klucz API Gemini</label>
         <p class="field-hint">
-          Klucz zapisuje się wyłącznie lokalnie w Twojej przeglądarce. Darmowy klucz wygenerujesz w
+          Klucz zapisuje się wyłącznie lokalnie w Twojej przeglądarce i nigdzie nie jest udostępniany. Darmowy klucz wygenerujesz w
           <a href="https://aistudio.google.com" target="_blank" rel="noopener noreferrer">Google AI Studio</a>.
         </p>
         <div class="api-row">
@@ -753,9 +1018,9 @@
       <div class="field-group">
         <label for="modelSelect" class="field-label">Model AI</label>
         <select id="modelSelect" class="input-select">
-          <option value="gemini-3.5-flash-lite" selected>Gemini 3.5 Flash-Lite (szybki, polecany)</option>
-          <option value="gemini-3.5-flash">Gemini 3.5 Flash (zbalansowany)</option>
-          <option value="gemini-3.5-pro">Gemini 3.5 Pro (najdokładniejszy)</option>
+          <option value="gemini-3.5-pro" selected>Gemini 3.5 Pro – najdokładniejszy, polecany do dużych rozdziałów</option>
+          <option value="gemini-3.5-flash">Gemini 3.5 Flash – zbalansowany (szybki i dokładny)</option>
+          <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite – najszybszy, do krótszych materiałów</option>
         </select>
       </div>
     </section>
@@ -766,7 +1031,7 @@
 
       <label for="fileInput" id="dropzone" class="dropzone">
         <span class="dropzone-main">Kliknij tutaj lub upuść zdjęcia / plik PDF</span>
-        <span class="dropzone-sub">Obsługuje zdjęcia (JPG, PNG, WEBP) oraz skany PDF (np. z Dysku Google). Zdjęcia są automatycznie kompresowane.</span>
+        <span class="dropzone-sub">Obsługuje zdjęcia (JPG, PNG, WEBP) oraz skany PDF (np. ze skanera Dysk Google). Zdjęcia są automatycznie kompresowane.</span>
         <input
           type="file"
           id="fileInput"
@@ -792,36 +1057,78 @@
     <section class="card no-print">
       <h2 class="card-title">3. Ustawienia powtórki i testu</h2>
 
+      <div class="field-group two-col-grid">
+        <div>
+          <label for="subjectSelect" class="field-label">Przedmiot</label>
+          <select id="subjectSelect" class="input-select">
+            <option value="Historia">Historia</option>
+            <option value="Matematyka" selected>Matematyka</option>
+            <option value="Język angielski">Język angielski</option>
+            <option value="Język polski">Język polski</option>
+            <option value="Przyroda / Biologia">Przyroda / Biologia</option>
+            <option value="Geografia">Geografia</option>
+            <option value="Inny">Inny</option>
+          </select>
+        </div>
+        <div>
+          <label for="detailSelect" class="field-label">Szczegółowość notatki</label>
+          <select id="detailSelect" class="input-select">
+            <option value="detailed" selected>Szczegółowe opracowanie (domyślne)</option>
+            <option value="quick">Szybkie powtórzenie</option>
+          </select>
+        </div>
+      </div>
+
       <div class="field-group">
-        <label for="topicInput" class="field-label">Przedmiot / Dział (opcjonalnie)</label>
+        <label for="topicInput" class="field-label">Temat działu / dodatkowe wskazówki (opcjonalnie)</label>
         <input
           type="text"
           id="topicInput"
           class="input-text"
-          placeholder="np. Historia – Starożytna Grecja"
+          placeholder="np. Pola figur płaskich, ułamki zwykłe, albo: zwróć uwagę na zadania tekstowe"
         />
       </div>
 
       <div class="field-group">
-        <label for="detailSelect" class="field-label">Szczegółowość notatki</label>
-        <select id="detailSelect" class="input-select">
-          <option value="quick">Szybkie powtórzenie (najważniejsze fakty, hasła i daty)</option>
-          <option value="detailed" selected>Szczegółowe opracowanie (pełne wyjaśnienia, przykłady i kontekst)</option>
-        </select>
+        <span class="field-label">Moduły specjalne (dobierają się automatycznie do przedmiotu)</span>
+        <div class="modules-box">
+          <label class="module-option">
+            <input type="checkbox" id="chkMathFormulas" checked />
+            <span>📐 Wzory i rozwiązane przykłady krok po kroku (Matematyka)</span>
+          </label>
+          <label class="module-option">
+            <input type="checkbox" id="chkTimeline" />
+            <span>⏳ Oś czasu – chronologia dat (Historia)</span>
+          </label>
+          <label class="module-option">
+            <input type="checkbox" id="chkVocab" />
+            <span>🇬🇧 Tabela słownictwa i zwrotów (Angielski)</span>
+          </label>
+          <label class="module-option">
+            <input type="checkbox" id="chkMathGrid" checked />
+            <span>▦ Kratka zamiast linii w pytaniach otwartych (do obliczeń)</span>
+          </label>
+        </div>
       </div>
 
       <div class="field-group sliders-grid">
         <div class="slider-card">
           <label for="closedSlider" class="field-label">
-            Pytania zamknięte (ABCD): <span id="closedVal" class="slider-val">5</span>
+            Zamknięte (ABCD): <span id="closedVal" class="slider-val">5</span>
           </label>
           <input type="range" id="closedSlider" class="slider-input" min="0" max="15" value="5" />
         </div>
         <div class="slider-card">
-          <label for="openSlider" class="field-label">
-            Pytania otwarte (do napisania): <span id="openVal" class="slider-val">5</span>
+          <label for="tfSlider" class="field-label">
+            Prawda / Fałsz: <span id="tfVal" class="slider-val">5</span>
           </label>
-          <input type="range" id="openSlider" class="slider-input" min="0" max="15" value="5" />
+          <input type="range" id="tfSlider" class="slider-input" min="0" max="15" value="5" />
+        </div>
+        <div class="slider-card">
+          <label for="openSlider" class="field-label">
+            Pytania otwarte: <span id="openVal" class="slider-val">8</span>
+          </label>
+          <input type="range" id="openSlider" class="slider-input" min="0" max="20" value="8" />
         </div>
       </div>
 
@@ -852,7 +1159,7 @@
       <article id="notesSection" class="card">
         <div class="doc-header">
           <div>
-            <p class="doc-kicker">Materiał do powtórki • Klasa 5</p>
+            <p class="doc-kicker" id="notesKicker">Materiał do powtórki • Klasa 5</p>
             <h2 id="notesTitle" class="doc-title"></h2>
           </div>
         </div>
@@ -863,12 +1170,12 @@
       <article id="testSection" class="card page-break">
         <div class="doc-header">
           <div>
-            <p class="doc-kicker">Sprawdzian próbny • Klasa 5</p>
+            <p class="doc-kicker" id="testKicker">Sprawdzian próbny • Klasa 5</p>
             <h2 id="testTitle" class="doc-title"></h2>
           </div>
           <div class="student-meta">
             <div>Imię: ______________________</div>
-            <div>Wynik: ______ / <span id="maxPoints">15</span> pkt</div>
+            <div>Wynik: ______ / <span id="maxPoints">26</span> pkt</div>
           </div>
         </div>
         <div id="testBody"></div>
@@ -895,7 +1202,7 @@
       'use strict';
 
       const API_KEY_STORAGE = 'gemini_api_key_klasa5';
-      const RESULT_STORAGE = 'gemini_last_result_klasa5_v3';
+      const RESULT_STORAGE = 'gemini_last_result_klasa5_v5';
 
       // Elementy DOM
       const apiStatusBadge = document.getElementById('apiStatusBadge');
@@ -913,12 +1220,22 @@
       const fileList = document.getElementById('fileList');
       const clearFilesBtn = document.getElementById('clearFilesBtn');
 
-      const topicInput = document.getElementById('topicInput');
+      const subjectSelect = document.getElementById('subjectSelect');
       const detailSelect = document.getElementById('detailSelect');
+      const topicInput = document.getElementById('topicInput');
+
+      const chkMathFormulas = document.getElementById('chkMathFormulas');
+      const chkTimeline = document.getElementById('chkTimeline');
+      const chkVocab = document.getElementById('chkVocab');
+      const chkMathGrid = document.getElementById('chkMathGrid');
+
       const closedSlider = document.getElementById('closedSlider');
       const closedVal = document.getElementById('closedVal');
+      const tfSlider = document.getElementById('tfSlider');
+      const tfVal = document.getElementById('tfVal');
       const openSlider = document.getElementById('openSlider');
       const openVal = document.getElementById('openVal');
+
       const generateBtn = document.getElementById('generateBtn');
       const statusBox = document.getElementById('statusBox');
 
@@ -929,8 +1246,8 @@
       const testSection = document.getElementById('testSection');
       const keySection = document.getElementById('keySection');
 
-      // Przechowywane pliki: { name, mimeType, base64, sizeBytes }
-      let preparedFiles = [];
+      let preparedFiles = []; // { name, mimeType, base64, sizeBytes }
+      let lastRenderedData = null;
 
       // ==================== INICJALIZACJA ====================
       function init() {
@@ -941,7 +1258,8 @@
         const savedResult = localStorage.getItem(RESULT_STORAGE);
         if (savedResult) {
           try {
-            renderResult(JSON.parse(savedResult));
+            lastRenderedData = JSON.parse(savedResult);
+            renderResult(lastRenderedData);
           } catch (e) {
             localStorage.removeItem(RESULT_STORAGE);
           }
@@ -978,9 +1296,36 @@
         showStatus('Usunięto klucz API z pamięci przeglądarki.', 'info');
       });
 
+      // ==================== AUTOMATYCZNE DOBIERANIE MODUŁÓW ====================
+      subjectSelect.addEventListener('change', () => {
+        const subj = subjectSelect.value;
+        chkMathFormulas.checked = subj === 'Matematyka';
+        chkMathGrid.checked = subj === 'Matematyka';
+        chkTimeline.checked = subj === 'Historia';
+        chkVocab.checked = subj === 'Język angielski';
+
+        if (subj === 'Historia') {
+          tfSlider.value = '6';
+          tfVal.textContent = '6';
+        }
+      });
+
+      // Przełączenie kratki odświeża również już wygenerowany test
+      chkMathGrid.addEventListener('change', () => {
+        if (lastRenderedData) {
+          lastRenderedData._useMathGrid = chkMathGrid.checked;
+          localStorage.setItem(RESULT_STORAGE, JSON.stringify(lastRenderedData));
+          renderResult(lastRenderedData);
+        }
+      });
+
       // ==================== SUWAKI ====================
       closedSlider.addEventListener('input', () => {
         closedVal.textContent = closedSlider.value;
+      });
+
+      tfSlider.addEventListener('input', () => {
+        tfVal.textContent = tfSlider.value;
       });
 
       openSlider.addEventListener('input', () => {
@@ -1162,44 +1507,89 @@
           return;
         }
 
-        const closedCount = parseInt(closedSlider.value, 10);
-        const openCount = parseInt(openSlider.value, 10);
-        const model = modelSelect.value;
+        const subject = subjectSelect.value;
         const topic = topicInput.value.trim();
         const detailMode = detailSelect.value;
+        const model = modelSelect.value;
+
+        const wantMath = chkMathFormulas.checked;
+        const wantTimeline = chkTimeline.checked;
+        const wantVocab = chkVocab.checked;
+        const useGrid = chkMathGrid.checked;
+
+        const closedCount = parseInt(closedSlider.value, 10);
+        const tfCount = parseInt(tfSlider.value, 10);
+        const openCount = parseInt(openSlider.value, 10);
 
         generateBtn.disabled = true;
-        showStatus(`Analizuję ${preparedFiles.length} plik(ów) za pomocą ${model}... Może to potrwać 15–40 sekund.`, 'info');
+        showStatus(`Analizuję ${preparedFiles.length} plik(ów) modelem ${model}... Przy dużym rozdziale może to potrwać 30–120 sekund.`, 'info');
 
-        const topicLine = topic ? `Przedmiot / dział wskazany przez rodzica: ${topic}.` : '';
         const detailInstruction = detailMode === 'quick'
-          ? 'TRYB NOTATKI: Szybkie powtórzenie – skup się wyłącznie na najważniejszych faktach, hasłach, kluczowych datach i konkretach. Punkty powinny być zwięzłe i łatwe do szybkiego zapamiętania.'
-          : 'TRYB NOTATKI: Szczegółowe opracowanie – przygotuj dokładne, wyczerpujące notatki z pełnymi wyjaśnieniami przyczyn i skutków, przykładami oraz kontekstem, aby uczeń naprawdę zrozumiał cały dział.';
+          ? 'TRYB NOTATKI: Szybkie powtórzenie – skup się na najważniejszych faktach, definicjach, wzorach i konkretach.'
+          : 'TRYB NOTATKI: Szczegółowe opracowanie – omów BARDZO DOKŁADNIE każdą lekcję i podtemat widoczny na załączonych stronach (nie pomijaj żadnych tematów ani końcowych stron!). Dodawaj zrozumiałe wyjaśnienia, przykłady i proste schematy blokowe.';
 
-        const prompt = `Jesteś doświadczonym polskim nauczycielem szkoły podstawowej (klasa 5, uczeń ma 11 lat).
-Przeanalizuj dokładnie WSZYSTKIE załączone zdjęcia stron i/lub pliki PDF z podręcznika.
-${topicLine}
+        const mathInstruction = wantMath
+          ? 'WYMAGANE: Wypełnij tablicę "mathFormulas" wszystkimi ważnymi wzorami, regułami i algorytmami obliczeń z załączonego materiału. Każdy wzór musi mieć nazwę, sam wzór, krótkie objaśnienie oznaczeń oraz konkretny rozwiązany przykład KROK PO KROKU (Dane → Obliczenia → Wynik).'
+          : 'Zwróć pustą tablicę "mathFormulas": [].';
+
+        const timelineInstruction = wantTimeline
+          ? 'WYMAGANE: Wypełnij tablicę "timeline" wszystkimi kluczowymi datami i wydarzeniami z materiału w ścisłej kolejności chronologicznej.'
+          : 'Zwróć pustą tablicę "timeline": [].';
+
+        const vocabInstruction = wantVocab
+          ? 'WYMAGANE: Wypełnij tablicę "vocabulary" wszystkimi ważnymi słówkami i zwrotami z materiału wraz z polskim tłumaczeniem i krótkim przykładowym zdaniem.'
+          : 'Zwróć pustą tablicę "vocabulary": [].';
+
+        const prompt = `Jesteś wybitnym polskim nauczycielem szkoły podstawowej (klasa 5, uczeń ma 11 lat).
+Przedmiot: ${subject}.
+${topic ? `Temat / wskazówki rodzica: ${topic}.` : ''}
 ${detailInstruction}
 
-Na podstawie WYŁĄCZNIE załączonych materiałów przygotuj notatkę do powtórki oraz test sprawdzający.
+ZASADY ZAPISU:
+- Pisz w 100% po polsku, prostym, przyjaznym i precyzyjnym językiem dla 5-klasisty.
+- Opieraj się WYŁĄCZNIE na załączonych zdjęciach/plikach PDF. Pokryj CAŁY załączony materiał od pierwszej do ostatniej strony.
+- WAŻNE DLA WZORÓW I OBLICZEŃ: Używaj wyłącznie czytelnych znaków Unicode (·, ÷, ², ³, =, ≠, <, >, ≤, ≥, °, ½, ¾ lub ułamków zapisanych jako 3/4). NIGDY nie używaj surowego kodu LaTeX typu \\frac, \\cdot ani znaków $.
+
+${mathInstruction}
+${timelineInstruction}
+${vocabInstruction}
 
 Zwróć odpowiedź WYŁĄCZNIE jako poprawny obiekt JSON o dokładnie takiej strukturze:
 {
   "title": "Tytuł działu / powtórki",
   "sections": [
     {
-      "heading": "Nazwa podtematu",
+      "icon": "Pasujący pojedynczy piktogram emoji, np. 📐, 🏛️, 🌍, 📚",
+      "heading": "Nazwa lekcji lub podtematu",
       "points": [
-        "Konkretny, zrozumiały punkt do zapamiętania...",
-        "Kolejny punkt..."
+        "Dokładny, zrozumiały punkt do zapamiętania...",
+        "Kolejny konkretny punkt..."
+      ],
+      "example": "Krótki, życiowy lub podręcznikowy przykład ułatwiający zrozumienie (opcjonalnie pusty string)",
+      "diagramSteps": ["Krok / Przyczyna 1", "Krok / Zdarzenie 2", "Wynik / Skutek 3"]
+    }
+  ],
+  "mathFormulas": [
+    {
+      "name": "Nazwa wzoru lub zasady (np. Pole prostokąta)",
+      "formula": "P = a · b",
+      "explanation": "gdzie a i b to długości sąsiednich boków prostokąta w tych samych jednostkach",
+      "exampleTitle": "Przykład: Oblicz pole prostokąta o bokach 6 cm i 4 cm.",
+      "steps": [
+        "Dane: a = 6 cm, b = 4 cm",
+        "Podstawiamy do wzoru: P = 6 cm · 4 cm",
+        "Wynik: P = 24 cm²"
       ]
     }
   ],
+  "timeline": [
+    { "date": "np. 966 r.", "event": "Opis wydarzenia" }
+  ],
+  "vocabulary": [
+    { "word": "Słówko / zwrot", "translation": "Tłumaczenie", "example": "Przykładowe zdanie" }
+  ],
   "glossary": [
-    {
-      "term": "Ważne pojęcie, postać lub data",
-      "definition": "Krótkie, jasne wyjaśnienie dla 5-klasisty"
-    }
+    { "term": "Ważne pojęcie lub zasada", "definition": "Krótkie, jasne wyjaśnienie dla 5-klasisty" }
   ],
   "closedQuestions": [
     {
@@ -1209,20 +1599,27 @@ Zwróć odpowiedź WYŁĄCZNIE jako poprawny obiekt JSON o dokładnie takiej str
       "explanation": "Krótkie uzasadnienie"
     }
   ],
+  "trueFalseQuestions": [
+    {
+      "statement": "Zdanie do oceny jako Prawda lub Fałsz",
+      "isTrue": true,
+      "explanation": "Krótkie wyjaśnienie dla rodzica"
+    }
+  ],
   "openQuestions": [
     {
-      "question": "Treść pytania otwartego",
+      "question": "Treść pytania otwartego lub zadania obliczeniowego",
       "points": 2,
-      "modelAnswer": "Wzorcowa odpowiedź dla rodzica i za co przyznać punkty"
+      "modelAnswer": "Wzorcowa odpowiedź / pełne rozwiązanie i za co przyznać punkty"
     }
   ]
 }
 
-Wymagania:
-- Język prosty, konkretny, dopasowany do ucznia 5 klasy szkoły podstawowej.
-- Dokładnie ${closedCount} pytań zamkniętych w "closedQuestions" (jeśli 0, zwróć pustą tablicę []).
-- Dokładnie ${openCount} pytań otwartych w "openQuestions" (jeśli 0, zwróć pustą tablicę []).
-- Bez żadnego tekstu przed ani po obiekcie JSON.`;
+Wymagania ilościowe dla testu:
+- Dokładnie ${closedCount} pytań w "closedQuestions" (jeśli 0, zwróć []).
+- Dokładnie ${tfCount} stwierdzeń w "trueFalseQuestions" (jeśli 0, zwróć []).
+- Dokładnie ${openCount} pytań w "openQuestions" (jeśli 0, zwróć []).
+- Zwróć wyłącznie czysty JSON bez żadnych dopisków.`;
 
         const parts = [{ text: prompt }];
         for (const f of preparedFiles) {
@@ -1244,6 +1641,7 @@ Wymagania:
               contents: [{ parts }],
               generationConfig: {
                 responseMimeType: 'application/json',
+                maxOutputTokens: 16384,
                 temperature: 0.3
               }
             })
@@ -1261,9 +1659,13 @@ Wymagania:
 
           const cleanJson = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
           const parsed = JSON.parse(cleanJson);
+          parsed._subject = subject;
+          parsed._useMathGrid = useGrid;
 
+          lastRenderedData = parsed;
           localStorage.setItem(RESULT_STORAGE, JSON.stringify(parsed));
           renderResult(parsed);
+
           showStatus('Gotowe! Materiał do powtórki i test zostały wygenerowane poniżej.', 'success');
           printToolbar.scrollIntoView({ behavior: 'smooth', block: 'start' });
         } catch (err) {
@@ -1277,6 +1679,11 @@ Wymagania:
       // ==================== RENDEROWANIE WYNIKU DO DRUKU ====================
       function renderResult(data) {
         const title = data.title || 'Powtórka wiadomości';
+        const subj = data._subject ? `${data._subject} • ` : '';
+        const useGrid = Boolean(data._useMathGrid);
+
+        document.getElementById('notesKicker').textContent = `${subj}Materiał do powtórki • Klasa 5`;
+        document.getElementById('testKicker').textContent = `${subj}Sprawdzian próbny • Klasa 5`;
         document.getElementById('notesTitle').textContent = title;
         document.getElementById('testTitle').textContent = title;
         document.getElementById('keyTitle').textContent = title;
@@ -1288,20 +1695,114 @@ Wymagania:
         (data.sections || []).forEach((sec) => {
           const block = document.createElement('div');
           block.className = 'note-block avoid-break';
+
+          const icon = sec.icon ? `<span>${escapeHtml(sec.icon)}</span>` : '';
+          const pointsHtml = (sec.points || []).map((p) => `<li>${escapeHtml(p)}</li>`).join('');
+          const exampleHtml = sec.example
+            ? `<div class="example-box"><strong>💡 Przykład:</strong> ${escapeHtml(sec.example)}</div>`
+            : '';
+
+          let diagramHtml = '';
+          if (Array.isArray(sec.diagramSteps) && sec.diagramSteps.length > 1) {
+            const stepsJoined = sec.diagramSteps
+              .map((st) => `<span class="flow-step">${escapeHtml(st)}</span>`)
+              .join('<span class="flow-arrow">→</span>');
+            diagramHtml = `<div class="flowchart">${stepsJoined}</div>`;
+          }
+
           block.innerHTML = `
-            <h3>${escapeHtml(sec.heading)}</h3>
-            <ul>
-              ${(sec.points || []).map((p) => `<li>${escapeHtml(p)}</li>`).join('')}
-            </ul>
+            <h3>${icon}<span>${escapeHtml(sec.heading)}</span></h3>
+            <ul>${pointsHtml}</ul>
+            ${exampleHtml}
+            ${diagramHtml}
           `;
           notesBody.appendChild(block);
         });
 
+        // Moduł: Wzory i przykłady krok po kroku (Matematyka)
+        if (Array.isArray(data.mathFormulas) && data.mathFormulas.length > 0) {
+          const mathSec = document.createElement('div');
+          mathSec.className = 'special-section';
+          mathSec.innerHTML = `<h3 class="special-section-title">📐 Wzory i przykłady obliczeń krok po kroku</h3>`;
+
+          data.mathFormulas.forEach((mf) => {
+            const card = document.createElement('div');
+            card.className = 'formula-card avoid-break';
+            const stepsHtml = (mf.steps || []).map((s) => `<li>${escapeHtml(s)}</li>`).join('');
+            card.innerHTML = `
+              <h4 class="formula-name">${escapeHtml(mf.name)}</h4>
+              <div class="formula-box">${escapeHtml(mf.formula)}</div>
+              ${mf.explanation ? `<p class="formula-explanation">${escapeHtml(mf.explanation)}</p>` : ''}
+              ${stepsHtml ? `
+                <div class="formula-example">
+                  <p class="formula-example-title">${escapeHtml(mf.exampleTitle || 'Rozwiązany przykład:')}</p>
+                  <ol class="formula-steps">${stepsHtml}</ol>
+                </div>
+              ` : ''}
+            `;
+            mathSec.appendChild(card);
+          });
+
+          notesBody.appendChild(mathSec);
+        }
+
+        // Moduł: Oś czasu (Historia)
+        if (Array.isArray(data.timeline) && data.timeline.length > 0) {
+          const timeSec = document.createElement('div');
+          timeSec.className = 'special-section avoid-break';
+          timeSec.innerHTML = `<h3 class="special-section-title">⏳ Oś czasu – chronologia wydarzeń</h3>`;
+
+          const tl = document.createElement('div');
+          tl.className = 'timeline';
+          data.timeline.forEach((item) => {
+            const row = document.createElement('div');
+            row.className = 'timeline-item avoid-break';
+            row.innerHTML = `
+              <span class="timeline-dot"></span>
+              <div class="timeline-date">${escapeHtml(item.date)}</div>
+              <p class="timeline-event">${escapeHtml(item.event)}</p>
+            `;
+            tl.appendChild(row);
+          });
+
+          timeSec.appendChild(tl);
+          notesBody.appendChild(timeSec);
+        }
+
+        // Moduł: Tabela słownictwa (Angielski)
+        if (Array.isArray(data.vocabulary) && data.vocabulary.length > 0) {
+          const vocSec = document.createElement('div');
+          vocSec.className = 'special-section';
+          vocSec.innerHTML = `
+            <h3 class="special-section-title">🇬🇧 Słownictwo i zwroty</h3>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Słówko / Zwrot</th>
+                  <th>Tłumaczenie</th>
+                  <th>Przykładowe zdanie</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${data.vocabulary.map((v) => `
+                  <tr class="avoid-break">
+                    <td><strong>${escapeHtml(v.word)}</strong></td>
+                    <td>${escapeHtml(v.translation)}</td>
+                    <td>${escapeHtml(v.example)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          `;
+          notesBody.appendChild(vocSec);
+        }
+
+        // Słowniczek
         if (Array.isArray(data.glossary) && data.glossary.length > 0) {
           const gloss = document.createElement('div');
           gloss.className = 'glossary-box avoid-break';
           gloss.innerHTML = `
-            <h3>Zapamiętaj: ważne pojęcia i daty</h3>
+            <h3>📌 Zapamiętaj (ważne pojęcia i zasady)</h3>
             <ul>
               ${data.glossary.map((g) => `<li><strong>${escapeHtml(g.term)}:</strong> ${escapeHtml(g.definition)}</li>`).join('')}
             </ul>
@@ -1316,15 +1817,17 @@ Wymagania:
         keyBody.innerHTML = '';
 
         const closedList = Array.isArray(data.closedQuestions) ? data.closedQuestions : [];
+        const tfList = Array.isArray(data.trueFalseQuestions) ? data.trueFalseQuestions : [];
         const openList = Array.isArray(data.openQuestions) ? data.openQuestions : [];
-        const hasAnyQuestions = closedList.length > 0 || openList.length > 0;
+        const hasAnyQuestions = closedList.length > 0 || tfList.length > 0 || openList.length > 0;
 
         testSection.classList.toggle('hidden', !hasAnyQuestions);
         keySection.classList.toggle('hidden', !hasAnyQuestions);
 
-        let questionNumber = 1;
+        let qNum = 1;
         let totalPoints = 0;
 
+        // Część I: Zamknięte ABCD
         if (closedList.length > 0) {
           const partTitle = document.createElement('h3');
           partTitle.className = 'test-part-title';
@@ -1336,7 +1839,7 @@ Wymagania:
             const qEl = document.createElement('div');
             qEl.className = 'question-item avoid-break';
             qEl.innerHTML = `
-              <p class="question-text">${questionNumber}. ${escapeHtml(q.question)} <span class="points-tag">(1 pkt)</span></p>
+              <p class="question-text">${qNum}. ${escapeHtml(q.question)} <span class="points-tag">(1 pkt)</span></p>
               <div class="options-grid">
                 ${(q.options || []).map((opt) => `<div>${escapeHtml(opt)}</div>`).join('')}
               </div>
@@ -1345,42 +1848,93 @@ Wymagania:
 
             const kEl = document.createElement('div');
             kEl.className = 'key-item avoid-break';
-            kEl.innerHTML = `<strong>${questionNumber}.</strong> Poprawna odpowiedź: <strong>${escapeHtml(q.correct)}</strong>${q.explanation ? ` — ${escapeHtml(q.explanation)}` : ''}`;
+            kEl.innerHTML = `<strong>${qNum}.</strong> Poprawna odpowiedź: <strong>${escapeHtml(q.correct)}</strong>${q.explanation ? ` — ${escapeHtml(q.explanation)}` : ''}`;
             keyBody.appendChild(kEl);
 
-            questionNumber++;
+            qNum++;
           });
         }
 
+        // Część II: Prawda / Fałsz
+        if (tfList.length > 0) {
+          const partTitle = document.createElement('h3');
+          partTitle.className = 'test-part-title';
+          partTitle.textContent = 'Część II – Prawda czy Fałsz? (zakreśl P lub F, po 1 pkt)';
+          testBody.appendChild(partTitle);
+
+          const table = document.createElement('table');
+          table.className = 'data-table';
+          table.innerHTML = `
+            <thead>
+              <tr>
+                <th>Lp.</th>
+                <th>Zdanie</th>
+                <th class="tf-cell">Ocena</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          `;
+          const tbody = table.querySelector('tbody');
+
+          tfList.forEach((item) => {
+            totalPoints += 1;
+            const tr = document.createElement('tr');
+            tr.className = 'avoid-break';
+            tr.innerHTML = `
+              <td style="width:36px; text-align:center;">${qNum}.</td>
+              <td>${escapeHtml(item.statement)}</td>
+              <td class="tf-cell">[ P ] &nbsp; [ F ]</td>
+            `;
+            tbody.appendChild(tr);
+
+            const kEl = document.createElement('div');
+            kEl.className = 'key-item avoid-break';
+            const pf = item.isTrue ? 'PRAWDA (P)' : 'FAŁSZ (F)';
+            kEl.innerHTML = `<strong>${qNum}.</strong> <strong>${pf}</strong>${item.explanation ? ` — ${escapeHtml(item.explanation)}` : ''}`;
+            keyBody.appendChild(kEl);
+
+            qNum++;
+          });
+
+          testBody.appendChild(table);
+        }
+
+        // Część III: Pytania otwarte (linie lub kratka matematyczna)
         if (openList.length > 0) {
           const partTitle = document.createElement('h3');
           partTitle.className = 'test-part-title';
-          partTitle.textContent = 'Część II – Pytania otwarte (odpowiedz pełnym zdaniem)';
+          partTitle.textContent = useGrid
+            ? 'Część III – Zadania otwarte (zapisz obliczenia i odpowiedź na kratce)'
+            : 'Część III – Pytania otwarte (odpowiedz pełnym zdaniem)';
           testBody.appendChild(partTitle);
 
           openList.forEach((q) => {
             const pts = Number(q.points) || 2;
             totalPoints += pts;
 
+            const answerArea = useGrid
+              ? `<div class="math-grid"></div>`
+              : `<div class="answer-lines">
+                   <div class="answer-line"></div>
+                   <div class="answer-line"></div>
+                   <div class="answer-line"></div>
+                   <div class="answer-line"></div>
+                 </div>`;
+
             const qEl = document.createElement('div');
             qEl.className = 'question-item avoid-break';
             qEl.innerHTML = `
-              <p class="question-text">${questionNumber}. ${escapeHtml(q.question)} <span class="points-tag">(${pts} pkt)</span></p>
-              <div class="answer-lines">
-                <div class="answer-line"></div>
-                <div class="answer-line"></div>
-                <div class="answer-line"></div>
-                <div class="answer-line"></div>
-              </div>
+              <p class="question-text">${qNum}. ${escapeHtml(q.question)} <span class="points-tag">(${pts} pkt)</span></p>
+              ${answerArea}
             `;
             testBody.appendChild(qEl);
 
             const kEl = document.createElement('div');
             kEl.className = 'key-item avoid-break';
-            kEl.innerHTML = `<strong>${questionNumber}. (${pts} pkt)</strong> ${escapeHtml(q.modelAnswer)}`;
+            kEl.innerHTML = `<strong>${qNum}. (${pts} pkt)</strong> ${escapeHtml(q.modelAnswer)}`;
             keyBody.appendChild(kEl);
 
-            questionNumber++;
+            qNum++;
           });
         }
 
