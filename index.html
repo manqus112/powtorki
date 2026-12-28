@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Generator Powtórek i Testów – Klasa 5 (v2)</title>
+  <title>Generator Powtórek i Testów – Klasa 5 (v3)</title>
   <style>
-    /* ==================== RESET I PODSTAWY ==================== */
+    /* ==================== RESET I ZMIENNE ==================== */
     *, *::before, *::after {
       box-sizing: border-box;
     }
@@ -76,11 +76,11 @@
 
     .version-badge {
       display: inline-block;
-      background: #e0e7ff;
-      color: #3730a3;
+      background: #dbeafe;
+      color: #1e40af;
       font-size: 0.75rem;
-      font-weight: 700;
-      padding: 2px 8px;
+      font-weight: 800;
+      padding: 3px 9px;
       border-radius: 999px;
     }
 
@@ -149,7 +149,7 @@
     }
 
     .field-hint {
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       color: var(--text-muted);
       margin: 0 0 8px 0;
     }
@@ -163,7 +163,7 @@
     .input-text,
     .input-select {
       width: 100%;
-      padding: 11px 13px;
+      padding: 12px 14px;
       font-size: 0.95rem;
       font-family: inherit;
       color: var(--text);
@@ -198,8 +198,8 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      padding: 11px 16px;
-      font-size: 0.9rem;
+      padding: 12px 16px;
+      font-size: 0.92rem;
       font-weight: 600;
       font-family: inherit;
       border: 1px solid transparent;
@@ -234,7 +234,7 @@
 
     .btn-primary {
       width: 100%;
-      padding: 14px 20px;
+      padding: 15px 20px;
       font-size: 1rem;
       font-weight: 700;
       background: var(--primary);
@@ -332,7 +332,7 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
-      max-height: 220px;
+      max-height: 230px;
       overflow-y: auto;
     }
 
@@ -395,7 +395,7 @@
       font-size: 1rem;
       font-weight: 700;
       cursor: pointer;
-      padding: 2px 6px;
+      padding: 4px 8px;
       border-radius: 6px;
     }
 
@@ -417,15 +417,30 @@
       }
     }
 
+    .slider-card {
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
     .slider-input {
       width: 100%;
+      margin-top: 4px;
       accent-color: var(--primary);
       cursor: pointer;
     }
 
     .slider-val {
-      color: var(--primary);
+      display: inline-block;
+      min-width: 24px;
+      text-align: center;
+      background: #dbeafe;
+      color: #1d4ed8;
       font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      margin-left: 4px;
     }
 
     /* ==================== KOMUNIKATY STATUSU ==================== */
@@ -704,7 +719,7 @@
     <header class="app-header no-print">
       <div class="app-title-wrap">
         <h1 class="app-title">Generator Powtórek i Testów – Klasa 5</h1>
-        <span class="version-badge">v2</span>
+        <span class="version-badge">v3</span>
       </div>
       <div id="apiStatusBadge" class="status-badge missing">
         <span class="status-dot"></span>
@@ -712,12 +727,14 @@
       </div>
     </header>
 
-    <!-- ==================== KLUCZ API GEMINI ==================== -->
+    <!-- ==================== 1. KONFIGURACJA API I MODELU ==================== -->
     <section class="card no-print">
+      <h2 class="card-title">1. Konfiguracja Gemini API</h2>
+
       <div class="field-group">
         <label for="apiKeyInput" class="field-label">Klucz API Gemini</label>
         <p class="field-hint">
-          Klucz zapisuje się wyłącznie w pamięci tej przeglądarki. Darmowy klucz wygenerujesz w
+          Klucz zapisuje się wyłącznie lokalnie w Twojej przeglądarce. Darmowy klucz wygenerujesz w
           <a href="https://aistudio.google.com" target="_blank" rel="noopener noreferrer">Google AI Studio</a>.
         </p>
         <div class="api-row">
@@ -732,11 +749,20 @@
           <button type="button" id="clearKeyBtn" class="btn btn-danger-soft">Wyczyść</button>
         </div>
       </div>
+
+      <div class="field-group">
+        <label for="modelSelect" class="field-label">Model AI</label>
+        <select id="modelSelect" class="input-select">
+          <option value="gemini-3.5-flash-lite" selected>Gemini 3.5 Flash-Lite (szybki, polecany)</option>
+          <option value="gemini-3.5-flash">Gemini 3.5 Flash (zbalansowany)</option>
+          <option value="gemini-3.5-pro">Gemini 3.5 Pro (najdokładniejszy)</option>
+        </select>
+      </div>
     </section>
 
-    <!-- ==================== 1. WGRYWANIE PLIKÓW ==================== -->
+    <!-- ==================== 2. WGRYWANIE MATERIAŁÓW ==================== -->
     <section class="card no-print">
-      <h2 class="card-title">1. Dodaj zdjęcia stron lub plik PDF</h2>
+      <h2 class="card-title">2. Dodaj zdjęcia stron lub plik PDF</h2>
 
       <label for="fileInput" id="dropzone" class="dropzone">
         <span class="dropzone-main">Kliknij tutaj lub upuść zdjęcia / plik PDF</span>
@@ -762,9 +788,9 @@
       </div>
     </section>
 
-    <!-- ==================== 2. USTAWIENIA POWTÓRKI I TESTU ==================== -->
+    <!-- ==================== 3. USTAWIENIA POWTÓRKI I TESTU ==================== -->
     <section class="card no-print">
-      <h2 class="card-title">2. Ustawienia powtórki i testu</h2>
+      <h2 class="card-title">3. Ustawienia powtórki i testu</h2>
 
       <div class="field-group">
         <label for="topicInput" class="field-label">Przedmiot / Dział (opcjonalnie)</label>
@@ -777,23 +803,23 @@
       </div>
 
       <div class="field-group">
-        <label for="modelSelect" class="field-label">Model AI</label>
-        <select id="modelSelect" class="input-select">
-          <option value="gemini-2.5-flash" selected>gemini-2.5-flash (szybki, polecany)</option>
-          <option value="gemini-2.5-pro">gemini-2.5-pro (dokładniejszy)</option>
+        <label for="detailSelect" class="field-label">Szczegółowość notatki</label>
+        <select id="detailSelect" class="input-select">
+          <option value="quick">Szybkie powtórzenie (najważniejsze fakty, hasła i daty)</option>
+          <option value="detailed" selected>Szczegółowe opracowanie (pełne wyjaśnienia, przykłady i kontekst)</option>
         </select>
       </div>
 
       <div class="field-group sliders-grid">
-        <div>
+        <div class="slider-card">
           <label for="closedSlider" class="field-label">
             Pytania zamknięte (ABCD): <span id="closedVal" class="slider-val">5</span>
           </label>
           <input type="range" id="closedSlider" class="slider-input" min="0" max="15" value="5" />
         </div>
-        <div>
+        <div class="slider-card">
           <label for="openSlider" class="field-label">
-            Pytania otwarte: <span id="openVal" class="slider-val">5</span>
+            Pytania otwarte (do napisania): <span id="openVal" class="slider-val">5</span>
           </label>
           <input type="range" id="openSlider" class="slider-input" min="0" max="15" value="5" />
         </div>
@@ -822,7 +848,7 @@
     <!-- ==================== WYNIKI DO WYDRUKU A4 ==================== -->
     <div id="resultsContainer" class="hidden">
 
-      <!-- SEKCJA A: MATERIAŁ DO POWTÓRKI -->
+      <!-- SEKCJA 1: MATERIAŁ DO POWTÓRKI -->
       <article id="notesSection" class="card">
         <div class="doc-header">
           <div>
@@ -833,7 +859,7 @@
         <div id="notesBody"></div>
       </article>
 
-      <!-- SEKCJA B: SPRAWDZIAN PRÓBNY -->
+      <!-- SEKCJA 2: SPRAWDZIAN PRÓBNY -->
       <article id="testSection" class="card page-break">
         <div class="doc-header">
           <div>
@@ -848,7 +874,7 @@
         <div id="testBody"></div>
       </article>
 
-      <!-- SEKCJA C: KLUCZ ODPOWIEDZI -->
+      <!-- SEKCJA 3: KLUCZ ODPOWIEDZI -->
       <article id="keySection" class="card page-break">
         <div class="doc-header">
           <div>
@@ -869,7 +895,7 @@
       'use strict';
 
       const API_KEY_STORAGE = 'gemini_api_key_klasa5';
-      const RESULT_STORAGE = 'gemini_last_result_klasa5_v2';
+      const RESULT_STORAGE = 'gemini_last_result_klasa5_v3';
 
       // Elementy DOM
       const apiStatusBadge = document.getElementById('apiStatusBadge');
@@ -877,6 +903,7 @@
       const apiKeyInput = document.getElementById('apiKeyInput');
       const toggleKeyBtn = document.getElementById('toggleKeyBtn');
       const clearKeyBtn = document.getElementById('clearKeyBtn');
+      const modelSelect = document.getElementById('modelSelect');
 
       const dropzone = document.getElementById('dropzone');
       const fileInput = document.getElementById('fileInput');
@@ -887,7 +914,7 @@
       const clearFilesBtn = document.getElementById('clearFilesBtn');
 
       const topicInput = document.getElementById('topicInput');
-      const modelSelect = document.getElementById('modelSelect');
+      const detailSelect = document.getElementById('detailSelect');
       const closedSlider = document.getElementById('closedSlider');
       const closedVal = document.getElementById('closedVal');
       const openSlider = document.getElementById('openSlider');
@@ -899,8 +926,10 @@
       const includeKeyCheckbox = document.getElementById('includeKeyCheckbox');
       const printBtn = document.getElementById('printBtn');
       const resultsContainer = document.getElementById('resultsContainer');
+      const testSection = document.getElementById('testSection');
+      const keySection = document.getElementById('keySection');
 
-      // Tablica wgranych plików: { name, mimeType, base64, sizeBytes }
+      // Przechowywane pliki: { name, mimeType, base64, sizeBytes }
       let preparedFiles = [];
 
       // ==================== INICJALIZACJA ====================
@@ -1124,7 +1153,7 @@
       generateBtn.addEventListener('click', async () => {
         const apiKey = apiKeyInput.value.trim();
         if (!apiKey) {
-          showStatus('Wklej najpierw klucz API Gemini w polu na górze strony.', 'error');
+          showStatus('Wklej najpierw klucz API Gemini w sekcji 1.', 'error');
           return;
         }
 
@@ -1137,16 +1166,22 @@
         const openCount = parseInt(openSlider.value, 10);
         const model = modelSelect.value;
         const topic = topicInput.value.trim();
+        const detailMode = detailSelect.value;
 
         generateBtn.disabled = true;
         showStatus(`Analizuję ${preparedFiles.length} plik(ów) za pomocą ${model}... Może to potrwać 15–40 sekund.`, 'info');
 
         const topicLine = topic ? `Przedmiot / dział wskazany przez rodzica: ${topic}.` : '';
+        const detailInstruction = detailMode === 'quick'
+          ? 'TRYB NOTATKI: Szybkie powtórzenie – skup się wyłącznie na najważniejszych faktach, hasłach, kluczowych datach i konkretach. Punkty powinny być zwięzłe i łatwe do szybkiego zapamiętania.'
+          : 'TRYB NOTATKI: Szczegółowe opracowanie – przygotuj dokładne, wyczerpujące notatki z pełnymi wyjaśnieniami przyczyn i skutków, przykładami oraz kontekstem, aby uczeń naprawdę zrozumiał cały dział.';
 
-        const prompt = `Jesteś doświadczonym polskim nauczycielem szkoły podstawowej (klasa 5, uczeń w wieku 11 lat).
+        const prompt = `Jesteś doświadczonym polskim nauczycielem szkoły podstawowej (klasa 5, uczeń ma 11 lat).
 Przeanalizuj dokładnie WSZYSTKIE załączone zdjęcia stron i/lub pliki PDF z podręcznika.
 ${topicLine}
-Na podstawie wyłącznie załączonych materiałów przygotuj szczegółową, przejrzystą notatkę do powtórki przed sprawdzianem oraz test sprawdzający.
+${detailInstruction}
+
+Na podstawie WYŁĄCZNIE załączonych materiałów przygotuj notatkę do powtórki oraz test sprawdzający.
 
 Zwróć odpowiedź WYŁĄCZNIE jako poprawny obiekt JSON o dokładnie takiej strukturze:
 {
@@ -1155,7 +1190,7 @@ Zwróć odpowiedź WYŁĄCZNIE jako poprawny obiekt JSON o dokładnie takiej str
     {
       "heading": "Nazwa podtematu",
       "points": [
-        "Konkretny, prosty i rzetelny punkt do zapamiętania...",
+        "Konkretny, zrozumiały punkt do zapamiętania...",
         "Kolejny punkt..."
       ]
     }
@@ -1184,7 +1219,7 @@ Zwróć odpowiedź WYŁĄCZNIE jako poprawny obiekt JSON o dokładnie takiej str
 }
 
 Wymagania:
-- Język zrozumiały dla ucznia 5 klasy szkoły podstawowej.
+- Język prosty, konkretny, dopasowany do ucznia 5 klasy szkoły podstawowej.
 - Dokładnie ${closedCount} pytań zamkniętych w "closedQuestions" (jeśli 0, zwróć pustą tablicę []).
 - Dokładnie ${openCount} pytań otwartych w "openQuestions" (jeśli 0, zwróć pustą tablicę []).
 - Bez żadnego tekstu przed ani po obiekcie JSON.`;
@@ -1266,7 +1301,7 @@ Wymagania:
           const gloss = document.createElement('div');
           gloss.className = 'glossary-box avoid-break';
           gloss.innerHTML = `
-            <h3>Zapamiętaj (ważne pojęcia i daty)</h3>
+            <h3>Zapamiętaj: ważne pojęcia i daty</h3>
             <ul>
               ${data.glossary.map((g) => `<li><strong>${escapeHtml(g.term)}:</strong> ${escapeHtml(g.definition)}</li>`).join('')}
             </ul>
@@ -1280,16 +1315,23 @@ Wymagania:
         testBody.innerHTML = '';
         keyBody.innerHTML = '';
 
+        const closedList = Array.isArray(data.closedQuestions) ? data.closedQuestions : [];
+        const openList = Array.isArray(data.openQuestions) ? data.openQuestions : [];
+        const hasAnyQuestions = closedList.length > 0 || openList.length > 0;
+
+        testSection.classList.toggle('hidden', !hasAnyQuestions);
+        keySection.classList.toggle('hidden', !hasAnyQuestions);
+
         let questionNumber = 1;
         let totalPoints = 0;
 
-        if (Array.isArray(data.closedQuestions) && data.closedQuestions.length > 0) {
+        if (closedList.length > 0) {
           const partTitle = document.createElement('h3');
           partTitle.className = 'test-part-title';
           partTitle.textContent = 'Część I – Pytania zamknięte (zaznacz jedną poprawną odpowiedź)';
           testBody.appendChild(partTitle);
 
-          data.closedQuestions.forEach((q) => {
+          closedList.forEach((q) => {
             totalPoints += 1;
             const qEl = document.createElement('div');
             qEl.className = 'question-item avoid-break';
@@ -1310,13 +1352,13 @@ Wymagania:
           });
         }
 
-        if (Array.isArray(data.openQuestions) && data.openQuestions.length > 0) {
+        if (openList.length > 0) {
           const partTitle = document.createElement('h3');
           partTitle.className = 'test-part-title';
           partTitle.textContent = 'Część II – Pytania otwarte (odpowiedz pełnym zdaniem)';
           testBody.appendChild(partTitle);
 
-          data.openQuestions.forEach((q) => {
+          openList.forEach((q) => {
             const pts = Number(q.points) || 2;
             totalPoints += pts;
 
