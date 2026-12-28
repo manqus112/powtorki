@@ -97,4 +97,457 @@
           <label for="modelSelect" class="block text-sm font-semibold text-slate-700 mb-1">Model AI</label>
           <select
             id="modelSelect"
-            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+            <option value="gemini-2.5-flash" selected>Gemini 2.5 Flash (szybki, polecany)</option>
+            <option value="gemini-2.5-pro">Gemini 2.5 Pro (dokładniejszy)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Wgrywanie plików -->
+      <div class="mb-4">
+        <label class="block text-sm font-semibold text-slate-700 mb-1">Zdjęcia stron lub pliki PDF</label>
+        <label
+          for="fileInput"
+          class="flex flex-col items-center justify-center w-full border-2 border-dashed border-slate-300 rounded-2xl p-6 cursor-pointer hover:border-blue-500 hover:bg-blue-50/40 transition"
+        >
+          <span class="text-sm font-semibold text-blue-600">Kliknij, aby wybrać zdjęcia lub PDF</span>
+          <span class="text-xs text-slate-500 mt-1">Obsługuje JPG, PNG, WEBP oraz PDF (np. ze skanera Dysk Google)</span>
+          <input id="fileInput" type="file" accept="image/*,application/pdf" multiple class="hidden" />
+        </label>
+      </div>
+
+      <!-- Lista plików i rozmiar -->
+      <div id="fileListContainer" class="hidden mb-4">
+        <div class="flex items-center justify-between text-xs font-medium text-slate-600 mb-2">
+          <span id="fileSummary">Wybrano: 0 plików</span>
+          <button type="button" id="clearFilesBtn" class="text-red-600 hover:underline">Usuń wszystkie</button>
+        </div>
+        <div id="sizeWarning" class="hidden mb-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs">
+          Łączny rozmiar przekracza 18 MB. Zapytanie może się nie udać – podziel materiał na dwie mniejsze części.
+        </div>
+        <ul id="fileList" class="space-y-1.5 max-h-44 overflow-y-auto text-xs"></ul>
+      </div>
+
+      <!-- Przycisk generowania -->
+      <button
+        type="button"
+        id="generateBtn"
+        class="w-full py-3.5 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 text-white font-bold text-sm transition shadow-sm"
+      >
+        Generuj powtórkę i test (10 pytań)
+      </button>
+
+      <div id="statusBox" class="hidden mt-4 p-3.5 rounded-xl text-sm"></div>
+    </div>
+
+    <!-- Pasek akcji wydruku -->
+    <div id="printToolbar" class="no-print hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-4 mb-6 flex flex-wrap items-center justify-between gap-3">
+      <label class="inline-flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer">
+        <input type="checkbox" id="includeKeyCheckbox" checked class="w-4 h-4 rounded text-blue-600" />
+        Drukuj razem z kluczem odpowiedzi
+      </label>
+      <div class="flex gap-2">
+        <button
+          type="button"
+          id="printBtn"
+          class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition"
+        >
+          Drukuj / Zapisz PDF
+        </button>
+      </div>
+    </div>
+
+    <!-- Wynik do wydruku -->
+    <div id="resultContainer" class="hidden space-y-6">
+      <!-- Sekcja 1: Materiał do powtórki -->
+      <section id="notes-section" class="print-section bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+        <div class="border-b-2 border-slate-900 pb-3 mb-5">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Materiał do powtórki • Klasa 5</p>
+          <h2 id="resTitle" class="text-2xl font-extrabold text-slate-900 mt-1"></h2>
+        </div>
+        <div id="resNotes" class="space-y-4 text-sm leading-relaxed"></div>
+      </section>
+
+      <!-- Sekcja 2: Test -->
+      <section id="test-section" class="print-section page-break bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+        <div class="border-b-2 border-slate-900 pb-3 mb-5 flex flex-wrap justify-between items-end gap-2">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Sprawdzian próbny • Klasa 5</p>
+            <h2 id="testTitle" class="text-xl font-extrabold text-slate-900 mt-1"></h2>
+          </div>
+          <div class="text-xs text-slate-600 text-right">
+            <div>Imię: ______________________</div>
+            <div class="mt-1">Wynik: ______ / <span id="maxPoints">15</span> pkt</div>
+          </div>
+        </div>
+        <div id="resTest" class="space-y-5 text-sm"></div>
+      </section>
+
+      <!-- Sekcja 3: Klucz odpowiedzi -->
+      <section id="key-section" class="print-section page-break bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+        <div class="border-b-2 border-slate-900 pb-3 mb-5">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Dla rodzica</p>
+          <h2 class="text-xl font-extrabold text-slate-900 mt-1">Klucz odpowiedzi</h2>
+        </div>
+        <div id="resKey" class="space-y-3 text-sm"></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const apiKeyInput = document.getElementById('apiKey');
+    const clearKeyBtn = document.getElementById('clearKeyBtn');
+    const topicInput = document.getElementById('topic');
+    const modelSelect = document.getElementById('modelSelect');
+    const fileInput = document.getElementById('fileInput');
+    const fileListContainer = document.getElementById('fileListContainer');
+    const fileListEl = document.getElementById('fileList');
+    const fileSummaryEl = document.getElementById('fileSummary');
+    const sizeWarningEl = document.getElementById('sizeWarning');
+    const clearFilesBtn = document.getElementById('clearFilesBtn');
+    const generateBtn = document.getElementById('generateBtn');
+    const statusBox = document.getElementById('statusBox');
+    const printToolbar = document.getElementById('printToolbar');
+    const includeKeyCheckbox = document.getElementById('includeKeyCheckbox');
+    const printBtn = document.getElementById('printBtn');
+    const resultContainer = document.getElementById('resultContainer');
+
+    let preparedFiles = [];
+
+    apiKeyInput.value = localStorage.getItem('gemini_api_key_klasa5') || '';
+    const savedResult = localStorage.getItem('last_result_klasa5');
+    if (savedResult) {
+      try {
+        renderResult(JSON.parse(savedResult));
+      } catch {}
+    }
+
+    apiKeyInput.addEventListener('input', () => {
+      localStorage.setItem('gemini_api_key_klasa5', apiKeyInput.value.trim());
+    });
+
+    clearKeyBtn.addEventListener('click', () => {
+      apiKeyInput.value = '';
+      localStorage.removeItem('gemini_api_key_klasa5');
+    });
+
+    includeKeyCheckbox.addEventListener('change', () => {
+      document.body.classList.toggle('hide-key-print', !includeKeyCheckbox.checked);
+    });
+
+    printBtn.addEventListener('click', () => window.print());
+
+    clearFilesBtn.addEventListener('click', () => {
+      preparedFiles = [];
+      fileInput.value = '';
+      updateFileListUI();
+    });
+
+    fileInput.addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      showStatus('Przetwarzanie i kompresja plików...', 'info');
+      for (const file of files) {
+        try {
+          if (file.type === 'application/pdf') {
+            const base64 = await readFileAsBase64(file);
+            preparedFiles.push({
+              name: file.name,
+              mimeType: 'application/pdf',
+              base64,
+              sizeBytes: file.size
+            });
+          } else if (file.type.startsWith('image/')) {
+            const compressed = await compressImage(file, 1400, 0.78);
+            preparedFiles.push({
+              name: file.name,
+              mimeType: 'image/jpeg',
+              base64: compressed.base64,
+              sizeBytes: compressed.sizeBytes
+            });
+          }
+        } catch (err) {
+          console.error(err);
+        }
+      }
+      fileInput.value = '';
+      hideStatus();
+      updateFileListUI();
+    });
+
+    function readFileAsBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(',')[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function compressImage(file, maxDim, quality) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            if (width > height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          const dataUrl = canvas.toDataURL('image/jpeg', quality);
+          const base64 = dataUrl.split(',')[1];
+          const sizeBytes = Math.round((base64.length * 3) / 4);
+          resolve({ base64, sizeBytes });
+        };
+        img.onerror = reject;
+        img.src = url;
+      });
+    }
+
+    function updateFileListUI() {
+      if (!preparedFiles.length) {
+        fileListContainer.classList.add('hidden');
+        return;
+      }
+      fileListContainer.classList.remove('hidden');
+      const totalMB = preparedFiles.reduce((acc, f) => acc + f.sizeBytes, 0) / (1024 * 1024);
+      fileSummaryEl.textContent = `Wybrano: ${preparedFiles.length} plik(ów) • Łącznie: ${totalMB.toFixed(2)} MB`;
+      sizeWarningEl.classList.toggle('hidden', totalMB <= 18);
+
+      fileListEl.innerHTML = '';
+      preparedFiles.forEach((f, idx) => {
+        const li = document.createElement('li');
+        li.className = 'flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5';
+        const badge = f.mimeType === 'application/pdf' ? 'PDF' : 'JPG';
+        li.innerHTML = `
+          <span class="truncate pr-2"><strong class="text-blue-600">[${badge}]</strong> ${escapeHtml(f.name)} (${(f.sizeBytes / (1024 * 1024)).toFixed(2)} MB)</span>
+          <button type="button" class="text-slate-400 hover:text-red-600 font-bold" data-idx="${idx}">✕</button>
+        `;
+        li.querySelector('button').addEventListener('click', () => {
+          preparedFiles.splice(idx, 1);
+          updateFileListUI();
+        });
+        fileListEl.appendChild(li);
+      });
+    }
+
+    generateBtn.addEventListener('click', async () => {
+      const apiKey = apiKeyInput.value.trim();
+      if (!apiKey) {
+        showStatus('Wklej najpierw klucz API Gemini.', 'error');
+        return;
+      }
+      if (!preparedFiles.length) {
+        showStatus('Dodaj przynajmniej jedno zdjęcie lub plik PDF.', 'error');
+        return;
+      }
+
+      generateBtn.disabled = true;
+      showStatus('Analizuję strony podręcznika i układam powtórkę oraz test (może to potrwać 15–40 sekund)...', 'info');
+
+      const topicText = topicInput.value.trim() ? `Temat/przedmiot podany przez rodzica: ${topicInput.value.trim()}.` : '';
+      const prompt = `Jesteś doświadczonym polskim nauczycielem szkoły podstawowej (klasa 5, uczeń ma 11 lat).
+Na podstawie załączonych zdjęć/PDF stron podręcznika przygotuj szczegółowy materiał do powtórki oraz test sprawdzający.
+${topicText}
+
+Zwróć odpowiedź WYŁĄCZNIE jako poprawny obiekt JSON o dokładnie takiej strukturze:
+{
+  "title": "Tytuł działu / powtórki",
+  "sections": [
+    {
+      "heading": "Nazwa podtematu",
+      "points": ["Konkretny, zrozumiały punkt do zapamiętania...", "Kolejny punkt..."]
+    }
+  ],
+  "glossary": [
+    { "term": "Ważne pojęcie lub data", "definition": "Krótkie, jasne wyjaśnienie dla 5-klasisty" }
+  ],
+  "closedQuestions": [
+    {
+      "question": "Treść pytania zamkniętego",
+      "options": ["A) ...", "B) ...", "C) ...", "D) ..."],
+      "correct": "A",
+      "explanation": "Krótkie uzasadnienie"
+    }
+  ],
+  "openQuestions": [
+    {
+      "question": "Treść pytania otwartego",
+      "points": 2,
+      "modelAnswer": "Wzorcowa odpowiedź i za co przyznać punkty"
+    }
+  ]
+}
+
+Wymagania:
+- Język prosty, konkretny, dopasowany do 5 klasy podstawówki, w 100% oparty na załączonych materiałach.
+- Dokładnie 5 pytań zamkniętych (closedQuestions, po 1 pkt) i dokładnie 5 pytań otwartych (openQuestions, po 2 pkt).
+- Bez żadnych dopisków przed ani po JSON-ie.`;
+
+      const parts = [{ text: prompt }];
+      preparedFiles.forEach((f) => {
+        parts.push({
+          inline_data: {
+            mime_type: f.mimeType,
+            data: f.base64
+          }
+        });
+      });
+
+      const model = modelSelect.value;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+      try {
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts }],
+            generationConfig: {
+              responseMimeType: 'application/json',
+              temperature: 0.3
+            }
+          })
+        });
+
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data?.error?.message || `Błąd HTTP ${response.status}`);
+        }
+
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) throw new Error('Model nie zwrócił treści.');
+
+        const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+        const parsed = JSON.parse(cleaned);
+        localStorage.setItem('last_result_klasa5', JSON.stringify(parsed));
+        renderResult(parsed);
+        showStatus('Gotowe! Możesz teraz wydrukować materiały lub zapisać jako PDF.', 'success');
+      } catch (err) {
+        console.error(err);
+        showStatus(`Błąd: ${err.message}`, 'error');
+      } finally {
+        generateBtn.disabled = false;
+      }
+    });
+
+    function renderResult(data) {
+      document.getElementById('resTitle').textContent = data.title || 'Powtórka wiadomości';
+      document.getElementById('testTitle').textContent = data.title || 'Test sprawdzający';
+
+      const resNotes = document.getElementById('resNotes');
+      resNotes.innerHTML = '';
+
+      (data.sections || []).forEach((sec) => {
+        const div = document.createElement('div');
+        div.className = 'avoid-break';
+        div.innerHTML = `
+          <h3 class="text-base font-bold text-slate-900 mb-1.5">${escapeHtml(sec.heading)}</h3>
+          <ul class="list-disc pl-5 space-y-1 text-slate-800">
+            ${(sec.points || []).map((p) => `<li>${escapeHtml(p)}</li>`).join('')}
+          </ul>
+        `;
+        resNotes.appendChild(div);
+      });
+
+      if (data.glossary && data.glossary.length) {
+        const glDiv = document.createElement('div');
+        glDiv.className = 'avoid-break mt-4 p-4 rounded-xl bg-slate-50 border border-slate-200';
+        glDiv.innerHTML = `
+          <h3 class="text-base font-bold text-slate-900 mb-2">Zapamiętaj (ważne pojęcia i daty)</h3>
+          <ul class="space-y-1.5 text-slate-800">
+            ${data.glossary.map((g) => `<li><strong>${escapeHtml(g.term)}:</strong> ${escapeHtml(g.definition)}</li>`).join('')}
+          </ul>
+        `;
+        resNotes.appendChild(glDiv);
+      }
+
+      const resTest = document.getElementById('resTest');
+      const resKey = document.getElementById('resKey');
+      resTest.innerHTML = '';
+      resKey.innerHTML = '';
+
+      let qNum = 1;
+      let totalPoints = 0;
+
+      if (data.closedQuestions?.length) {
+        resTest.innerHTML += `<h3 class="font-bold text-slate-900 uppercase text-xs tracking-wider">Część I – Pytania zamknięte (wybierz jedną poprawną odpowiedź)</h3>`;
+        data.closedQuestions.forEach((q) => {
+          totalPoints += 1;
+          const qDiv = document.createElement('div');
+          qDiv.className = 'avoid-break';
+          qDiv.innerHTML = `
+            <p class="font-semibold text-slate-900">${qNum}. ${escapeHtml(q.question)} <span class="text-xs font-normal text-slate-500">(1 pkt)</span></p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 mt-1.5 pl-4 text-slate-800">
+              ${(q.options || []).map((opt) => `<div>${escapeHtml(opt)}</div>`).join('')}
+            </div>
+          `;
+          resTest.appendChild(qDiv);
+
+          const kDiv = document.createElement('div');
+          kDiv.innerHTML = `<strong>${qNum}.</strong> Poprawna odpowiedź: <strong>${escapeHtml(q.correct)}</strong>${q.explanation ? ` – ${escapeHtml(q.explanation)}` : ''}`;
+          resKey.appendChild(kDiv);
+          qNum++;
+        });
+      }
+
+      if (data.openQuestions?.length) {
+        resTest.innerHTML += `<h3 class="font-bold text-slate-900 uppercase text-xs tracking-wider pt-3">Część II – Pytania otwarte (odpowiedz pełnym zdaniem)</h3>`;
+        data.openQuestions.forEach((q) => {
+          const pts = Number(q.points) || 2;
+          totalPoints += pts;
+          const qDiv = document.createElement('div');
+          qDiv.className = 'avoid-break';
+          qDiv.innerHTML = `
+            <p class="font-semibold text-slate-900">${qNum}. ${escapeHtml(q.question)} <span class="text-xs font-normal text-slate-500">(${pts} pkt)</span></p>
+            <div class="answer-lines"></div>
+          `;
+          resTest.appendChild(qDiv);
+
+          const kDiv = document.createElement('div');
+          kDiv.innerHTML = `<strong>${qNum}. (${pts} pkt)</strong> ${escapeHtml(q.modelAnswer)}`;
+          resKey.appendChild(kDiv);
+          qNum++;
+        });
+      }
+
+      document.getElementById('maxPoints').textContent = totalPoints;
+      printToolbar.classList.remove('hidden');
+      resultContainer.classList.remove('hidden');
+    }
+
+    function showStatus(msg, type) {
+      statusBox.classList.remove('hidden', 'bg-blue-50', 'text-blue-800', 'bg-red-50', 'text-red-800', 'bg-emerald-50', 'text-emerald-800');
+      if (type === 'error') statusBox.classList.add('bg-red-50', 'text-red-800');
+      else if (type === 'success') statusBox.classList.add('bg-emerald-50', 'text-emerald-800');
+      else statusBox.classList.add('bg-blue-50', 'text-blue-800');
+      statusBox.textContent = msg;
+    }
+
+    function hideStatus() {
+      statusBox.classList.add('hidden');
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>
