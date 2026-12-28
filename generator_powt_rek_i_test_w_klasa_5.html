@@ -195,7 +195,16 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <!-- Pole klucza API -->
           <div>
-            <label for="api-key-input" class="block text-xs font-semibold text-slate-700 mb-1.5">Klucz Gemini API</label>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="api-key-input" class="block text-xs font-semibold text-slate-700">Klucz Gemini API</label>
+              <button
+                type="button"
+                id="clear-api-key-btn"
+                class="text-[11px] font-semibold text-rose-600 hover:text-rose-800 transition"
+              >
+                Wyczyść klucz
+              </button>
+            </div>
             <div class="relative flex items-center">
               <input
                 type="password"
@@ -204,40 +213,81 @@
                 autocomplete="off"
                 class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 pr-11 text-sm focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition"
               />
-              <button
-                type="button"
-                id="toggle-key-visibility"
-                title="Pokaż / ukryj klucz"
-                class="absolute right-2 p-1.5 text-slate-500 hover:text-slate-800 rounded-lg"
-              >
-                <svg id="eye-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                </svg>
-              </button>
-            </div>
-          </div>
-
-          <!-- Wybór modelu -->
-          <div>
-            <label for="model-select" class="block text-xs font-semibold text-slate-700 mb-1.5">Model Gemini</label>
-            <select
-              id="model-select"
-              class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition"
-            >
-              <option value="gemini-2.5-flash" selected>gemini-2.5-flash (Zalecany – szybki i tani)</option>
-              <option value="gemini-2.5-pro">gemini-2.5-pro (Bardziej szczegółowy)</option>
-              <option value="gemini-3-flash-preview">gemini-3-flash-preview</option>
-              <option value="custom">Inny (wpisz własną nazwę modelu)</option>
-            </select>
-            <input
-              type="text"
-              id="custom-model-input"
-              placeholder="np. gemini-2.5-flash-lite"
-              class="hidden mt-2 w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-sm focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition"
-            />
-          </div>
+    <!-- ==================== 2. WGRYWANIE ZDJĘĆ I PDF PODRĘCZNIKA ==================== -->
+    <section class="no-print bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 mb-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+          <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 text-xs font-extrabold flex items-center justify-center">1</span>
+          Zdjęcia stron lub pliki PDF z podręcznika
+        </h2>
+        <div class="flex items-center gap-2">
+          <span id="size-counter" class="hidden text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-full">
+            0 MB
+          </span>
+          <span id="photo-counter" class="text-xs sm:text-sm font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-full">
+            Wgrano: 0 plików
+          </span>
         </div>
+      </div>
+
+      <!-- Ostrzeżenie o dużym rozmiarze (> 18 MB) -->
+      <div id="size-warning" class="hidden mb-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-900 flex items-start gap-2">
+        <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+        <span>
+          <strong>Uwaga na rozmiar:</strong> Łączny rozmiar plików przekracza 18 MB. API Gemini może odrzucić zbyt duże zapytanie (limit to ok. 20 MB). Jeśli pojawi się błąd, podziel materiał na dwie mniejsze części.
+        </span>
+      </div>
+
+      <!-- Strefa Dropzone + duży przycisk na telefon -->
+      <div
+        id="dropzone"
+        class="border-2 border-dashed border-slate-300 hover:border-indigo-400 rounded-2xl p-5 sm:p-6 text-center transition bg-slate-50/70"
+      >
+        <input
+          type="file"
+          id="photo-input"
+          accept="image/*,application/pdf,.pdf"
+          multiple
+          class="hidden"
+        />
+        <div class="flex flex-col items-center gap-3">
+          <div class="w-12 h-12 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+            </svg>
+          </div>
+          <button
+            type="button"
+            id="upload-btn"
+            class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold text-sm sm:text-base shadow-sm transition flex items-center justify-center gap-2"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            Dodaj zdjęcia lub pliki PDF
+          </button>
+          <p class="text-xs text-slate-500">
+            Obsługuje gotowe skany <strong>PDF</strong> (np. z Dysku Google) oraz zdjęcia <strong>JPG / PNG / WebP</strong> (do ~20 zdjęć).<br class="hidden sm:inline" />
+            Zdjęcia są automatycznie kompresowane przed wysłaniem.
+          </p>
+        </div>
+      </div>
+
+      <!-- Pasek czyszczenia + Siatka miniaturek -->
+      <div id="thumbnails-wrapper" class="hidden mt-4">
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="text-xs font-medium text-slate-500">Wgrane materiały do analizy:</span>
+          <button
+            type="button"
+            id="clear-photos-btn"
+            class="text-xs font-semibold text-rose-600 hover:text-rose-800 px-2.5 py-1 rounded-lg hover:bg-rose-50 transition"
+          >
+            Wyczyść wszystkie
+          </button>
+        </div>
+        <div id="thumbnails-grid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2.5"></div>
       </div>
     </section>
 
@@ -465,7 +515,7 @@
       };
 
       // Stan aplikacji
-      let uploadedImages = []; // Tablica obiektów: { id, name, dataUrl, base64 }
+      let uploadedFiles = []; // Tablica obiektów: { id, type: 'image'|'pdf', name, mimeType, dataUrl, base64, sizeBytes }
       let lastGeneratedData = null;
 
       // Referencje DOM
@@ -475,6 +525,7 @@
         apiPanelBody: document.getElementById('api-panel-body'),
         apiChevron: document.getElementById('api-chevron'),
         apiKeyInput: document.getElementById('api-key-input'),
+        clearApiKeyBtn: document.getElementById('clear-api-key-btn'),
         toggleKeyVisibility: document.getElementById('toggle-key-visibility'),
         modelSelect: document.getElementById('model-select'),
         customModelInput: document.getElementById('custom-model-input'),
@@ -483,164 +534,37 @@
         photoInput: document.getElementById('photo-input'),
         uploadBtn: document.getElementById('upload-btn'),
         photoCounter: document.getElementById('photo-counter'),
+        sizeCounter: document.getElementById('size-counter'),
+        sizeWarning: document.getElementById('size-warning'),
         thumbnailsWrapper: document.getElementById('thumbnails-wrapper'),
         thumbnailsGrid: document.getElementById('thumbnails-grid'),
         clearPhotosBtn: document.getElementById('clear-photos-btn'),
-
-        subjectSelect: document.getElementById('subject-select'),
-        detailSelect: document.getElementById('detail-select'),
-        closedCount: document.getElementById('closed-count'),
-        closedCountVal: document.getElementById('closed-count-val'),
-        openCount: document.getElementById('open-count'),
-        openCountVal: document.getElementById('open-count-val'),
-        hintsInput: document.getElementById('hints-input'),
-        generateBtn: document.getElementById('generate-btn'),
-        loadingBox: document.getElementById('loading-box'),
-        loadingStatus: document.getElementById('loading-status'),
-
-        resultsWrapper: document.getElementById('results-wrapper'),
-        chkStudy: document.getElementById('chk-study'),
-        chkTest: document.getElementById('chk-test'),
-        chkKey: document.getElementById('chk-key'),
-        printBtn: document.getElementById('print-btn'),
-        sectionStudy: document.getElementById('section-study'),
-        sectionTest: document.getElementById('section-test'),
-        sectionKey: document.getElementById('section-key'),
-        toastContainer: document.getElementById('toast-container')
-      };
-
-      // ==================== POMOCNICZE FUNKCJE UI ====================
-
-      /** Wyświetla powiadomienie Toast (zamiast alert) */
-      function showToast(message, type = 'info') {
-        const colors = {
-          info: 'bg-slate-900 text-white',
-          success: 'bg-emerald-600 text-white',
-          error: 'bg-rose-600 text-white',
-          warning: 'bg-amber-600 text-white'
-        };
-        const toast = document.createElement('div');
-        toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg text-sm font-medium pointer-events-auto transition-all duration-300 opacity-0 translate-y-2`;
-        toast.textContent = message;
-        el.toastContainer.appendChild(toast);
-
-        requestAnimationFrame(() => {
-          toast.classList.remove('opacity-0', 'translate-y-2');
-        });
-
-        setTimeout(() => {
-          toast.classList.add('opacity-0', 'translate-y-2');
-          setTimeout(() => toast.remove(), 300);
-        }, 4200);
-      }
-
-      /** Bezpieczne escapowanie HTML + obsługa pogrubienia **tekst** */
-      function formatText(str) {
-        if (!str) return '';
-        const escaped = String(str)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#039;');
-        return escaped.replace(/\*\*(.*?)\*\*/g, '<strong class="font-bold text-slate-900">$1</strong>');
-      }
-
-      /** Aktualizuje status klucza API w nagłówku */
-      function updateApiBadge() {
-        const hasKey = el.apiKeyInput.value.trim().length > 10;
-        if (hasKey) {
-          el.apiStatusBadge.className = 'inline-flex items-center gap-1.5 self-start sm:self-auto px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200';
-          el.apiStatusBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Klucz API zapisany</span>';
-        } else {
-          el.apiStatusBadge.className = 'inline-flex items-center gap-1.5 self-start sm:self-auto px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200';
-          el.apiStatusBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span><span>Brak klucza API</span>';
-        }
-      }
-
-      /** Pobiera aktualnie wybrany model */
-      function getSelectedModel() {
-        if (el.modelSelect.value === 'custom') {
-          return el.customModelInput.value.trim() || 'gemini-2.5-flash';
-        }
-        return el.modelSelect.value;
-      }
-
-      // ==================== KONFIGURACJA API & LOCALSTORAGE ====================
-
-      function initSettings() {
-        const savedKey = localStorage.getItem(STORAGE_KEYS.API_KEY) || '';
-        const savedModel = localStorage.getItem(STORAGE_KEYS.MODEL) || 'gemini-2.5-flash';
-        const savedCustomModel = localStorage.getItem(STORAGE_KEYS.CUSTOM_MODEL) || '';
-
-        el.apiKeyInput.value = savedKey;
-        el.modelSelect.value = savedModel;
-        el.customModelInput.value = savedCustomModel;
-
-        if (savedModel === 'custom') {
-          el.customModelInput.classList.remove('hidden');
-        }
-
-        // Jeśli klucz jest już wpisany, domyślnie zwiń panel API dla oszczędności miejsca na telefonie
-        if (savedKey.length > 10) {
-          el.apiPanelBody.classList.add('hidden');
-          el.apiChevron.style.transform = 'rotate(-90deg)';
-        }
-
-        updateApiBadge();
-
-        // Wczytaj ostatnio wygenerowany materiał, jeśli istnieje
-        try {
-          const savedResult = localStorage.getItem(STORAGE_KEYS.LAST_RESULT);
-          if (savedResult) {
-            lastGeneratedData = JSON.parse(savedResult);
-            renderResults(lastGeneratedData);
-          }
-        } catch (err) {
-          console.warn('Nie udało się odczytać zapisanego materiału:', err);
-        }
-      }
-
-      el.toggleApiPanel.addEventListener('click', () => {
-        const isHidden = el.apiPanelBody.classList.toggle('hidden');
-        el.apiChevron.style.transform = isHidden ? 'rotate(-90deg)' : 'rotate(0deg)';
-      });
-
+// ... existing code ... -->
       el.apiKeyInput.addEventListener('input', () => {
         localStorage.setItem(STORAGE_KEYS.API_KEY, el.apiKeyInput.value.trim());
         updateApiBadge();
       });
 
+      el.clearApiKeyBtn.addEventListener('click', () => {
+        el.apiKeyInput.value = '';
+        localStorage.removeItem(STORAGE_KEYS.API_KEY);
+        updateApiBadge();
+        showToast('Usunięto klucz API z pamięci przeglądarki.', 'info');
+      });
+
       el.toggleKeyVisibility.addEventListener('click', () => {
-        const isPassword = el.apiKeyInput.type === 'password';
-        el.apiKeyInput.type = isPassword ? 'text' : 'password';
-      });
+// ... existing code ... -->
+      // ==================== OBSŁUGA I KOMPRESJA ZDJĘĆ ORAZ PDF ====================
 
-      el.modelSelect.addEventListener('change', () => {
-        localStorage.setItem(STORAGE_KEYS.MODEL, el.modelSelect.value);
-        if (el.modelSelect.value === 'custom') {
-          el.customModelInput.classList.remove('hidden');
-          el.customModelInput.focus();
-        } else {
-          el.customModelInput.classList.add('hidden');
+      /** Formatuje rozmiar w bajtach na czytelny zapis (KB / MB) */
+      function formatBytes(bytes) {
+        if (bytes < 1024 * 1024) {
+          return `${Math.max(1, Math.round(bytes / 1024))} KB`;
         }
-      });
+        return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+      }
 
-      el.customModelInput.addEventListener('input', () => {
-        localStorage.setItem(STORAGE_KEYS.CUSTOM_MODEL, el.customModelInput.value.trim());
-      });
-
-      // Suwaki liczby pytań
-      el.closedCount.addEventListener('input', () => {
-        el.closedCountVal.textContent = el.closedCount.value;
-      });
-      el.openCount.addEventListener('input', () => {
-        el.openCountVal.textContent = el.openCount.value;
-      });
-
-      // ==================== OBSŁUGA I KOMPRESJA ZDJĘĆ ====================
-
-      /** Kompresuje pojedynczy plik obrazu do max 1600px i JPEG 0.8 */
+      /** Kompresuje pojedynczy plik obrazu do max 1400px i JPEG 0.78 */
       function compressImageFile(file) {
         return new Promise((resolve, reject) => {
           const reader = new FileReader();
@@ -649,7 +573,7 @@
             const img = new Image();
             img.onerror = () => reject(new Error(`Nieprawidłowy obraz: ${file.name}`));
             img.onload = () => {
-              const MAX_SIDE = 1600;
+              const MAX_SIDE = 1400;
               let { width, height } = img;
 
               if (width > MAX_SIDE || height > MAX_SIDE) {
@@ -670,13 +594,17 @@
               ctx.fillRect(0, 0, width, height);
               ctx.drawImage(img, 0, 0, width, height);
 
-              const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+              const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
               const base64 = dataUrl.split(',')[1];
+              const approxBytes = Math.round((base64.length * 3) / 4);
               resolve({
                 id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+                type: 'image',
                 name: file.name,
+                mimeType: 'image/jpeg',
                 dataUrl,
-                base64
+                base64,
+                sizeBytes: approxBytes
               });
             };
             img.src = e.target.result;
@@ -685,23 +613,54 @@
         });
       }
 
-      /** Przetwarza wybrane lub upuszczone pliki */
+      /** Odczytuje plik PDF bezpośrednio jako base64 */
+      function readPdfFile(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error(`Błąd odczytu pliku PDF: ${file.name}`));
+          reader.onload = (e) => {
+            const result = e.target.result;
+            const base64 = typeof result === 'string' && result.includes(',') ? result.split(',')[1] : '';
+            if (!base64) {
+              reject(new Error(`Pusty lub uszkodzony plik PDF: ${file.name}`));
+              return;
+            }
+            resolve({
+              id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+              type: 'pdf',
+              name: file.name,
+              mimeType: 'application/pdf',
+              dataUrl: null,
+              base64,
+              sizeBytes: file.size
+            });
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      /** Przetwarza wybrane lub upuszczone pliki (zdjęcia i PDF) */
       async function handleFiles(fileList) {
-        const files = Array.from(fileList).filter(f => f.type.startsWith('image/'));
+        const files = Array.from(fileList).filter(f =>
+          f.type.startsWith('image/') ||
+          f.type === 'application/pdf' ||
+          f.name.toLowerCase().endsWith('.pdf')
+        );
         if (files.length === 0) {
-          showToast('Wybierz pliki graficzne (zdjęcia JPG, PNG, HEIC itp.).', 'warning');
+          showToast('Wybierz zdjęcia (JPG, PNG, WebP) lub pliki PDF.', 'warning');
           return;
         }
 
         el.uploadBtn.disabled = true;
         const originalText = el.uploadBtn.innerHTML;
-        el.uploadBtn.textContent = `Kompresowanie ${files.length} zdjęć…`;
+        el.uploadBtn.textContent = `Przetwarzanie ${files.length} ${files.length === 1 ? 'pliku' : 'plików'}…`;
 
         let addedCount = 0;
         for (const file of files) {
           try {
-            const compressed = await compressImageFile(file);
-            uploadedImages.push(compressed);
+            const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+            const processed = isPdf ? await readPdfFile(file) : await compressImageFile(file);
+            uploadedFiles.push(processed);
             addedCount++;
           } catch (err) {
             console.error(err);
@@ -715,41 +674,88 @@
 
         renderThumbnails();
         if (addedCount > 0) {
-          showToast(`Dodano ${addedCount} ${addedCount === 1 ? 'zdjęcie' : 'zdjęć'}.`, 'success');
+          showToast(`Dodano ${addedCount} ${addedCount === 1 ? 'plik' : (addedCount <= 4 ? 'pliki' : 'plików')}.`, 'success');
         }
       }
 
-      /** Renderuje siatkę miniaturek */
+      /** Renderuje siatkę miniaturek zdjęć i kart PDF */
       function renderThumbnails() {
-        const count = uploadedImages.length;
-        el.photoCounter.textContent = `Wgrano: ${count} ${count === 1 ? 'zdjęcie' : (count >= 2 && count <= 4 ? 'zdjęcia' : 'zdjęć')}`;
+        const count = uploadedFiles.length;
+        const totalBytes = uploadedFiles.reduce((sum, f) => sum + (f.sizeBytes || 0), 0);
+        const totalMB = totalBytes / (1024 * 1024);
+
+        el.photoCounter.textContent = `Wgrano: ${count} ${count === 1 ? 'plik' : (count >= 2 && count <= 4 ? 'pliki' : 'plików')}`;
 
         if (count === 0) {
+          el.sizeCounter.classList.add('hidden');
+          el.sizeWarning.classList.add('hidden');
           el.thumbnailsWrapper.classList.add('hidden');
           el.thumbnailsGrid.innerHTML = '';
           return;
         }
 
+        el.sizeCounter.classList.remove('hidden');
+        el.sizeCounter.textContent = `Razem: ${formatBytes(totalBytes)}`;
+
+        if (totalMB > 18) {
+          el.sizeCounter.className = 'text-xs font-semibold text-amber-800 bg-amber-100 px-2.5 py-1 rounded-full';
+          el.sizeWarning.classList.remove('hidden');
+        } else {
+          el.sizeCounter.className = 'text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-full';
+          el.sizeWarning.classList.add('hidden');
+        }
+
         el.thumbnailsWrapper.classList.remove('hidden');
-        el.thumbnailsGrid.innerHTML = uploadedImages.map((img, index) => `
-          <div class="relative group rounded-xl overflow-hidden border border-slate-200 bg-slate-100 aspect-[3/4] shadow-xs">
-            <img src="${img.dataUrl}" alt="Strona ${index + 1}" class="w-full h-full object-cover" />
-            <span class="absolute top-1.5 left-1.5 bg-slate-900/80 text-white text-[11px] font-bold px-1.5 py-0.5 rounded-md">
-              ${index + 1}
-            </span>
-            <button
-              type="button"
-              data-remove-id="${img.id}"
-              title="Usuń zdjęcie"
-              class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center shadow text-xs font-bold"
-            >
-              ✕
-            </button>
-          </div>
-        `).join('');
+        el.thumbnailsGrid.innerHTML = uploadedFiles.map((item, index) => {
+          if (item.type === 'pdf') {
+            return `
+              <div class="relative rounded-xl overflow-hidden border border-rose-200 bg-rose-50/70 aspect-[3/4] p-2.5 flex flex-col items-center justify-center text-center shadow-xs">
+                <span class="absolute top-1.5 left-1.5 bg-rose-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-md">
+                  PDF
+                </span>
+                <button
+                  type="button"
+                  data-remove-id="${item.id}"
+                  title="Usuń plik"
+                  class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center shadow text-xs font-bold"
+                >
+                  ✕
+                </button>
+                <svg class="w-9 h-9 text-rose-500 mb-1.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                </svg>
+                <p class="text-[11px] font-semibold text-slate-800 line-clamp-2 break-all leading-tight px-1" title="${formatText(item.name)}">
+                  ${formatText(item.name)}
+                </p>
+                <span class="mt-1 text-[10px] font-bold text-rose-700 bg-white/80 px-1.5 py-0.5 rounded">
+                  ${formatBytes(item.sizeBytes)}
+                </span>
+              </div>
+            `;
+          }
+          return `
+            <div class="relative group rounded-xl overflow-hidden border border-slate-200 bg-slate-100 aspect-[3/4] shadow-xs">
+              <img src="${item.dataUrl}" alt="Strona ${index + 1}" class="w-full h-full object-cover" />
+              <span class="absolute top-1.5 left-1.5 bg-slate-900/80 text-white text-[11px] font-bold px-1.5 py-0.5 rounded-md">
+                ${index + 1}
+              </span>
+              <span class="absolute bottom-1.5 left-1.5 bg-slate-900/70 text-white text-[10px] font-medium px-1.5 py-0.5 rounded">
+                ${formatBytes(item.sizeBytes)}
+              </span>
+              <button
+                type="button"
+                data-remove-id="${item.id}"
+                title="Usuń zdjęcie"
+                class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center shadow text-xs font-bold"
+              >
+                ✕
+              </button>
+            </div>
+          `;
+        }).join('');
       }
 
-      // Zdarzenia wgrywania zdjęć
+      // Zdarzenia wgrywania plików
       el.uploadBtn.addEventListener('click', () => el.photoInput.click());
       el.photoInput.addEventListener('change', (e) => handleFiles(e.target.files));
 
@@ -757,75 +763,18 @@
         const btn = e.target.closest('[data-remove-id]');
         if (!btn) return;
         const id = btn.getAttribute('data-remove-id');
-        uploadedImages = uploadedImages.filter(img => img.id !== id);
+        uploadedFiles = uploadedFiles.filter(item => item.id !== id);
         renderThumbnails();
       });
 
       el.clearPhotosBtn.addEventListener('click', () => {
-        uploadedImages = [];
+        uploadedFiles = [];
         renderThumbnails();
-        showToast('Wyczyszczono wszystkie zdjęcia.', 'info');
+        showToast('Wyczyszczono wszystkie pliki.', 'info');
       });
-
-      // Drag & Drop na PC
-      ['dragenter', 'dragover'].forEach(evt => {
-        el.dropzone.addEventListener(evt, (e) => {
-          e.preventDefault();
-          el.dropzone.classList.add('border-indigo-500', 'bg-indigo-50/60');
-        });
-      });
-      ['dragleave', 'drop'].forEach(evt => {
-        el.dropzone.addEventListener(evt, (e) => {
-          e.preventDefault();
-          el.dropzone.classList.remove('border-indigo-500', 'bg-indigo-50/60');
-        });
-      });
-      el.dropzone.addEventListener('drop', (e) => {
-        if (e.dataTransfer?.files?.length) {
-          handleFiles(e.dataTransfer.files);
-        }
-      });
-
-      // ==================== INTEGRACJA Z GEMINI API ====================
-
-      /** Wywołanie fetch z automatycznym ponawianiem (exponential backoff) */
-      async function fetchWithRetry(url, options, maxRetries = 3) {
-        let delay = 1500;
-        for (let attempt = 0; attempt <= maxRetries; attempt++) {
-          const response = await fetch(url, options);
-          if (response.ok) return response;
-
-          // Ponawiaj tylko przy błędach limitu (429) lub serwera (5xx)
-          if ((response.status === 429 || response.status >= 500) && attempt < maxRetries) {
-            await new Promise(res => setTimeout(res, delay));
-            delay *= 2;
-            continue;
-          }
-
-          let errorMsg = `Błąd API (${response.status})`;
-          try {
-            const errJson = await response.json();
-            if (errJson?.error?.message) {
-              errorMsg = errJson.error.message;
-            }
-          } catch (_) {}
-          throw new Error(errorMsg);
-        }
-      }
-
-      /** Główna funkcja generująca materiał przez Gemini */
-      async function generateMaterial() {
-        const apiKey = el.apiKeyInput.value.trim();
-        if (!apiKey) {
-          el.apiPanelBody.classList.remove('hidden');
-          el.apiChevron.style.transform = 'rotate(0deg)';
-          el.apiKeyInput.focus();
-          showToast('Wpisz swój klucz Gemini API w panelu konfiguracji na górze strony.', 'warning');
-          return;
-        }
-
-        if (uploadedImages.length === 0) {
-          showToast('Dodaj najpierw przynajmniej jedno zdjęcie podręcznika.', 'warning');
+// ... existing code ... -->
+        if (uploadedFiles.length === 0) {
+          showToast('Dodaj najpierw przynajmniej jedno zdjęcie lub plik PDF z podręcznika.', 'warning');
           return;
         }
 
@@ -839,411 +788,24 @@
         // UI ładowania
         el.generateBtn.disabled = true;
         el.loadingBox.classList.remove('hidden');
-        el.loadingStatus.textContent = `Analizowanie ${uploadedImages.length} ${uploadedImages.length === 1 ? 'strony' : 'stron'} podręcznika przez AI (${model})…`;
+        el.loadingStatus.textContent = `Analizowanie ${uploadedFiles.length} ${uploadedFiles.length === 1 ? 'pliku' : 'plików'} przez AI (${model})…`;
 
         // Prompt systemowy / instrukcja
         const promptText = `
 Jesteś doświadczonym, życzliwym nauczycielem szkoły podstawowej w Polsce (klasa 5, uczniowie w wieku 11 lat).
-Przeanalizuj dokładnie WSZYSTKIE załączone zdjęcia stron z podręcznika (przedmiot: ${subject}).
-Na podstawie treści ze zdjęć przygotuj spójny, rzetelny i przystępny materiał do powtórki przed sprawdzianem oraz test sprawdzający.
-
-Wymagania merytoryczne:
-1. Język: zrozumiały dla 11-latka, bez zbędnego akademickiego żargonu, ale w pełni poprawny merytorycznie i wierny podręcznikowi.
-2. Poziom szczegółowości notatki: ${detailLevel}.
-3. W punktach notatki stosuj pogrubienia kluczowych słów, dat i pojęć za pomocą podwójnych gwiazdek, np. **Mieszko I** lub **966 rok**.
-4. Podziel materiał na logiczne sekcje tematyczne (sections). W każdej sekcji dodaj ramkę "remember_box" z najważniejszym podsumowaniem lub skojarzeniem do zapamiętania.
-5. W sekcji "glossary" wypisz najważniejsze pojęcia, daty, definicje lub wzory z tych stron.
-6. Przygotuj dokładnie ${closedNum} pytań zamkniętych jednokrotnego wyboru (options: tablica dokładnie 4 odpowiedzi bez liter A/B/C/D na początku, correct_index: 0, 1, 2 lub 3, points: 1).
-7. Przygotuj dokładnie ${openNum} pytań otwartych (lines: liczba linii do napisania odpowiedzi od 3 do 5, sample_answer: wzorcowa odpowiedź dla rodzica, points: od 1 do 3 w zależności od trudności).
-${hints ? `8. Dodatkowe wskazówki od rodzica: ${hints}` : ''}
-
-Zwróć odpowiedź WYŁĄCZNIE jako poprawny obiekt JSON zgodny ze schematem.
-`.trim();
-
-        // Schemat JSON wymuszający idealną strukturę odpowiedzi
-        const responseSchema = {
-          type: "OBJECT",
-          properties: {
-            title: { type: "STRING", description: "Tytuł działu lub tematu powtórki" },
-            subject: { type: "STRING", description: "Nazwa przedmiotu" },
-            intro: { type: "STRING", description: "Krótkie, przyjazne wprowadzenie dla ucznia 5 klasy (2-3 zdania)" },
-            sections: {
-              type: "ARRAY",
-              items: {
-                type: "OBJECT",
-                properties: {
-                  heading: { type: "STRING" },
-                  points: { type: "ARRAY", items: { type: "STRING" } },
-                  remember_box: { type: "STRING" }
-                },
-                required: ["heading", "points", "remember_box"]
-              }
-            },
-            glossary: {
-              type: "ARRAY",
-              items: {
-                type: "OBJECT",
-                properties: {
-                  term: { type: "STRING" },
-                  definition: { type: "STRING" }
-                },
-                required: ["term", "definition"]
-              }
-            },
-            closed_questions: {
-              type: "ARRAY",
-              items: {
-                type: "OBJECT",
-                properties: {
-                  question: { type: "STRING" },
-                  options: { type: "ARRAY", items: { type: "STRING" } },
-                  correct_index: { type: "INTEGER" },
-                  points: { type: "INTEGER" }
-                },
-                required: ["question", "options", "correct_index", "points"]
-              }
-            },
-            open_questions: {
-              type: "ARRAY",
-              items: {
-                type: "OBJECT",
-                properties: {
-                  question: { type: "STRING" },
-                  lines: { type: "INTEGER" },
-                  sample_answer: { type: "STRING" },
-                  points: { type: "INTEGER" }
-                },
-                required: ["question", "lines", "sample_answer", "points"]
-              }
-            }
-          },
-          required: ["title", "subject", "intro", "sections", "glossary", "closed_questions", "open_questions"]
-        };
-
-        // Budowa części zapytania (tekst + wszystkie skompresowane zdjęcia)
+Przeanalizuj dokładnie WSZYSTKIE załączone materiały z podręcznika (zdjęcia stron i/lub pliki PDF, przedmiot: ${subject}).
+Na podstawie treści ze zdjęć i dokumentów przygotuj spójny, rzetelny i przystępny materiał do powtórki przed sprawdzianem oraz test sprawdzający.
+// ... existing code ... -->
+        // Budowa części zapytania (tekst + wszystkie zdjęcia i pliki PDF)
         const parts = [{ text: promptText }];
-        for (const img of uploadedImages) {
+        for (const item of uploadedFiles) {
           parts.push({
             inlineData: {
-              mimeType: "image/jpeg",
-              data: img.base64
+              mimeType: item.mimeType,
+              data: item.base64
             }
           });
         }
 
         const payload = {
-          contents: [{ role: "user", parts }],
-          generationConfig: {
-            responseMimeType: "application/json",
-            responseSchema: responseSchema,
-            temperature: 0.4
-          }
-        };
-
-        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-
-        try {
-          const response = await fetchWithRetry(apiUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-
-          const result = await response.json();
-          const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-
-          if (!rawText) {
-            throw new Error('Model nie zwrócił treści. Spróbuj ponownie lub zmniejsz liczbę zdjęć.');
-          }
-
-          const parsedData = JSON.parse(rawText);
-          lastGeneratedData = parsedData;
-
-          // Zapis w localStorage, aby nie zniknęło po odświeżeniu
-          try {
-            localStorage.setItem(STORAGE_KEYS.LAST_RESULT, JSON.stringify(parsedData));
-          } catch (_) {}
-
-          renderResults(parsedData);
-          showToast('Gotowe! Materiał do powtórki i test zostały wygenerowane.', 'success');
-
-          // Płynne przewinięcie do wyników
-          setTimeout(() => {
-            el.resultsWrapper.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }, 150);
-
-        } catch (err) {
-          console.error('Błąd generowania:', err);
-          showToast(`Nie udało się wygenerować materiału: ${err.message}`, 'error');
-        } finally {
-          el.generateBtn.disabled = false;
-          el.loadingBox.classList.add('hidden');
-        }
-      }
-
-      el.generateBtn.addEventListener('click', generateMaterial);
-
-      // ==================== RENDEROWANIE WYNIKÓW ====================
-
-      function renderResults(data) {
-        if (!data) return;
-
-        const letters = ['A', 'B', 'C', 'D'];
-        const closedQs = Array.isArray(data.closed_questions) ? data.closed_questions : [];
-        const openQs = Array.isArray(data.open_questions) ? data.open_questions : [];
-        const sections = Array.isArray(data.sections) ? data.sections : [];
-        const glossary = Array.isArray(data.glossary) ? data.glossary : [];
-
-        const totalPoints =
-          closedQs.reduce((sum, q) => sum + (Number(q.points) || 1), 0) +
-          openQs.reduce((sum, q) => sum + (Number(q.points) || 2), 0);
-
-        // 1. MATERIAŁ DO POWTÓRKI
-        el.sectionStudy.innerHTML = `
-          <div class="border-b-2 border-indigo-600 pb-3 mb-5">
-            <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-1">
-              Materiał do powtórki • ${formatText(data.subject || 'Klasa 5')} • Klasa 5
-            </div>
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight">
-              ${formatText(data.title || 'Powtórzenie wiadomości')}
-            </h2>
-            ${data.intro ? `<p class="mt-2 text-sm sm:text-base text-slate-600 leading-relaxed">${formatText(data.intro)}</p>` : ''}
-          </div>
-
-          <div class="space-y-6">
-            ${sections.map((sec, idx) => `
-              <div class="avoid-break">
-                <h3 class="text-lg font-bold text-slate-900 mb-2.5 flex items-center gap-2">
-                  <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-indigo-100 text-indigo-700 text-xs font-extrabold shrink-0">${idx + 1}</span>
-                  <span>${formatText(sec.heading)}</span>
-                </h3>
-                <ul class="list-disc pl-6 space-y-1.5 text-sm sm:text-base text-slate-700 leading-relaxed mb-3">
-                  ${(sec.points || []).map(pt => `<li>${formatText(pt)}</li>`).join('')}
-                </ul>
-                ${sec.remember_box ? `
-                  <div class="print-remember-box bg-amber-50 border border-amber-200 border-l-4 border-l-amber-400 rounded-xl p-3.5 text-sm text-amber-950">
-                    <div class="font-bold text-amber-900 mb-0.5 flex items-center gap-1.5">
-                      <span>★ Warto zapamiętać!</span>
-                    </div>
-                    <p class="leading-relaxed">${formatText(sec.remember_box)}</p>
-                  </div>
-                ` : ''}
-              </div>
-            `).join('')}
-          </div>
-
-          ${glossary.length > 0 ? `
-            <div class="mt-7 pt-5 border-t border-slate-200 avoid-break">
-              <h3 class="text-lg font-bold text-slate-900 mb-3">Słowniczek najważniejszych pojęć i dat</h3>
-              <div class="overflow-x-auto">
-                <table class="print-table w-full border-collapse text-sm">
-                  <thead>
-                    <tr class="bg-slate-100 text-left">
-                      <th class="border border-slate-300 px-3 py-2 font-bold text-slate-800 w-1/3">Pojęcie / Data</th>
-                      <th class="border border-slate-300 px-3 py-2 font-bold text-slate-800">Wyjaśnienie</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    ${glossary.map(item => `
-                      <tr class="avoid-break">
-                        <td class="border border-slate-200 px-3 py-2 font-semibold text-slate-900 align-top">${formatText(item.term)}</td>
-                        <td class="border border-slate-200 px-3 py-2 text-slate-700 align-top">${formatText(item.definition)}</td>
-                      </tr>
-                    `).join('')}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          ` : ''}
-        `;
-
-        // 2. TEST SPRAWDZAJĄCY
-        let qNumber = 1;
-        el.sectionTest.innerHTML = `
-          <!-- Nagłówek szkolny -->
-          <div class="print-header-box rounded-xl border-2 border-slate-800 p-4 mb-6 bg-slate-50/60">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 mb-3 border-b border-slate-300">
-              <div>
-                <div class="text-xs font-bold uppercase tracking-wider text-slate-500">${formatText(data.subject || 'Sprawdzian')} • Klasa 5</div>
-                <h2 class="text-xl font-extrabold text-slate-900">Test: ${formatText(data.title || 'Sprawdzenie wiedzy')}</h2>
-              </div>
-              <div class="text-sm font-bold text-slate-800 whitespace-nowrap">
-                Wynik: ______ / ${totalPoints} pkt
-              </div>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm text-slate-800">
-              <div class="sm:col-span-2">Imię i nazwisko: ________________________________________</div>
-              <div>Data: ___________________</div>
-            </div>
-          </div>
-
-          ${closedQs.length > 0 ? `
-            <div class="mb-7">
-              <h3 class="text-base font-extrabold uppercase tracking-wide text-slate-800 border-b border-slate-300 pb-1.5 mb-4">
-                Część I. Pytania zamknięte (zaznacz jedną poprawną odpowiedź)
-              </h3>
-              <div class="space-y-5">
-                ${closedQs.map(q => {
-                  const num = qNumber++;
-                  const pts = Number(q.points) || 1;
-                  return `
-                    <div class="avoid-break">
-                      <div class="flex items-start justify-between gap-3 mb-2">
-                        <p class="font-semibold text-slate-900 text-sm sm:text-base">
-                          ${num}. ${formatText(q.question)}
-                        </p>
-                        <span class="text-xs font-semibold text-slate-500 whitespace-nowrap shrink-0">(${pts} pkt)</span>
-                      </div>
-                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pl-2">
-                        ${(q.options || []).slice(0, 4).map((opt, oIdx) => `
-                          <div class="flex items-start gap-2.5 text-sm text-slate-800 py-0.5">
-                            <span class="option-badge">${letters[oIdx]}</span>
-                            <span class="leading-snug">${formatText(opt)}</span>
-                          </div>
-                        `).join('')}
-                      </div>
-                    </div>
-                  `;
-                }).join('')}
-              </div>
-            </div>
-          ` : ''}
-
-          ${openQs.length > 0 ? `
-            <div>
-              <h3 class="text-base font-extrabold uppercase tracking-wide text-slate-800 border-b border-slate-300 pb-1.5 mb-4">
-                Część II. Pytania otwarte (odpowiedz pełnym zdaniem)
-              </h3>
-              <div class="space-y-6">
-                ${openQs.map(q => {
-                  const num = qNumber++;
-                  const pts = Number(q.points) || 2;
-                  const lineCount = Math.min(Math.max(Number(q.lines) || 4, 2), 6);
-                  const linesHtml = Array.from({ length: lineCount }).map(() => '<div class="writing-line"></div>').join('');
-                  return `
-                    <div class="avoid-break">
-                      <div class="flex items-start justify-between gap-3 mb-2">
-                        <p class="font-semibold text-slate-900 text-sm sm:text-base">
-                          ${num}. ${formatText(q.question)}
-                        </p>
-                        <span class="text-xs font-semibold text-slate-500 whitespace-nowrap shrink-0">(${pts} pkt)</span>
-                      </div>
-                      <div class="pl-1 mt-1 space-y-1">
-                        ${linesHtml}
-                      </div>
-                    </div>
-                  `;
-                }).join('')}
-              </div>
-            </div>
-          ` : ''}
-        `;
-
-        // 3. KLUCZ ODPOWIEDZI (DLA RODZICA)
-        let keyNum = 1;
-        el.sectionKey.innerHTML = `
-          <div class="border-b-2 border-slate-800 pb-3 mb-5">
-            <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Klucz odpowiedzi (dla rodzica)</div>
-            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">${formatText(data.title || 'Sprawdzenie wiedzy')}</h2>
-          </div>
-
-          ${closedQs.length > 0 ? `
-            <div class="mb-6 avoid-break">
-              <h3 class="text-base font-bold text-slate-900 mb-2.5">Odpowiedzi do pytań zamkniętych (ABCD)</h3>
-              <div class="overflow-x-auto">
-                <table class="print-table w-full border-collapse text-sm">
-                  <thead>
-                    <tr class="bg-slate-100 text-left">
-                      <th class="border border-slate-300 px-3 py-1.5 w-16 text-center">Nr</th>
-                      <th class="border border-slate-300 px-3 py-1.5 w-24 text-center">Poprawna</th>
-                      <th class="border border-slate-300 px-3 py-1.5">Treść poprawnej odpowiedzi</th>
-                      <th class="border border-slate-300 px-3 py-1.5 w-16 text-center">Pkt</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    ${closedQs.map(q => {
-                      const num = keyNum++;
-                      const idx = Math.min(Math.max(Number(q.correct_index) || 0, 0), 3);
-                      const ansText = (q.options && q.options[idx]) ? q.options[idx] : '';
-                      return `
-                        <tr class="avoid-break">
-                          <td class="border border-slate-200 px-3 py-1.5 text-center font-bold">${num}</td>
-                          <td class="border border-slate-200 px-3 py-1.5 text-center font-extrabold text-indigo-700">${letters[idx]}</td>
-                          <td class="border border-slate-200 px-3 py-1.5">${formatText(ansText)}</td>
-                          <td class="border border-slate-200 px-3 py-1.5 text-center">${Number(q.points) || 1}</td>
-                        </tr>
-                      `;
-                    }).join('')}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          ` : ''}
-
-          ${openQs.length > 0 ? `
-            <div>
-              <h3 class="text-base font-bold text-slate-900 mb-3">Wzorcowe odpowiedzi do pytań otwartych</h3>
-              <div class="space-y-3.5">
-                ${openQs.map(q => {
-                  const num = keyNum++;
-                  return `
-                    <div class="avoid-break p-3 rounded-xl bg-slate-50 border border-slate-200 text-sm">
-                      <div class="font-bold text-slate-900 mb-1">${num}. ${formatText(q.question)} <span class="font-normal text-slate-500">(${Number(q.points) || 2} pkt)</span></div>
-                      <div class="text-slate-700 leading-relaxed"><strong class="text-emerald-700">Wzorcowa odpowiedź:</strong> ${formatText(q.sample_answer)}</div>
-                    </div>
-                  `;
-                }).join('')}
-              </div>
-            </div>
-          ` : ''}
-        `;
-
-        el.resultsWrapper.classList.remove('hidden');
-        updatePrintVisibility();
-      }
-
-      // ==================== KONTROLA WYDRUKU (@media print) ====================
-
-      function updatePrintVisibility() {
-        const items = [
-          { checkbox: el.chkStudy, section: el.sectionStudy },
-          { checkbox: el.chkTest, section: el.sectionTest },
-          { checkbox: el.chkKey, section: el.sectionKey }
-        ];
-
-        let firstVisibleFound = false;
-
-        items.forEach(({ checkbox, section }) => {
-          section.classList.remove('print-hidden', 'print-page-break');
-
-          if (!checkbox.checked) {
-            section.classList.add('print-hidden');
-          } else {
-            // Pierwsza zaznaczona sekcja zaczyna się od 1. strony, kolejne od nowej kartki A4
-            if (firstVisibleFound) {
-              section.classList.add('print-page-break');
-            }
-            firstVisibleFound = true;
-          }
-        });
-      }
-
-      [el.chkStudy, el.chkTest, el.chkKey].forEach(chk => {
-        chk.addEventListener('change', updatePrintVisibility);
-      });
-
-      el.printBtn.addEventListener('click', () => {
-        if (!el.chkStudy.checked && !el.chkTest.checked && !el.chkKey.checked) {
-          showToast('Zaznacz przynajmniej jedną sekcję do wydruku.', 'warning');
-          return;
-        }
-        updatePrintVisibility();
-        window.print();
-      });
-
-      // Start aplikacji
-      initSettings();
-    })();
-  </script>
-</body>
-</html>
+// ... existing code ... -->
