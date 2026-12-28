@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Generator Powtórek i Testów – Klasa 5 (v5)</title>
+  <title>Generator Powtórek i Testów – Klasa 5 (v6)</title>
+  <style id="dynamicPageStyle">@page { size: A4 portrait; margin: 12mm; }</style>
   <style>
     /* ==================== RESET I ZMIENNE ==================== */
     *, *::before, *::after {
@@ -521,7 +522,24 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 14px;
+    }
+
+    .print-options-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1 1 260px;
+    }
+
+    .print-hint {
+      margin: 10px 0 0 0;
+      padding: 8px 12px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      color: #1e40af;
     }
 
     .checkbox-label {
@@ -909,11 +927,6 @@
 
     /* ==================== REGUŁY DRUKU A4 ==================== */
     @media print {
-      @page {
-        size: A4;
-        margin: 14mm;
-      }
-
       html, body {
         background: #ffffff !important;
         color: #000000 !important;
@@ -948,8 +961,80 @@
         break-inside: avoid;
       }
 
+      .doc-header,
+      .test-part-title,
+      .special-section-title,
+      .note-block h3 {
+        page-break-after: avoid;
+        break-after: avoid;
+      }
+
       body.hide-key-print #keySection {
         display: none !important;
+      }
+
+      /* Tryb oszczędny: 2 strony na arkusz (A4 poziomo) */
+      body.print-2up {
+        font-size: 8.5pt !important;
+        line-height: 1.32 !important;
+      }
+
+      body.print-2up #notesSection,
+      body.print-2up #testSection,
+      body.print-2up #keySection {
+        column-count: 2;
+        column-gap: 10mm;
+        column-rule: 1px dashed #cbd5e1;
+      }
+
+      body.print-2up .doc-header {
+        margin-bottom: 10px !important;
+        padding-bottom: 6px !important;
+      }
+
+      body.print-2up .doc-title {
+        font-size: 1.15rem !important;
+      }
+
+      body.print-2up .note-block,
+      body.print-2up .formula-card,
+      body.print-2up .question-item,
+      body.print-2up .key-item,
+      body.print-2up .glossary-box,
+      body.print-2up .timeline-item,
+      body.print-2up .flowchart,
+      body.print-2up .example-box {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      body.print-2up .note-block {
+        margin-bottom: 10px !important;
+        padding-bottom: 8px !important;
+      }
+
+      body.print-2up .question-item {
+        margin-bottom: 10px !important;
+      }
+
+      body.print-2up .answer-line {
+        height: 20px !important;
+      }
+
+      body.print-2up .math-grid {
+        height: 30mm !important;
+      }
+
+      body.print-2up .formula-card,
+      body.print-2up .glossary-box,
+      body.print-2up .example-box {
+        padding: 8px 10px !important;
+      }
+
+      body.print-2up .data-table th,
+      body.print-2up .data-table td {
+        padding: 4px 6px !important;
+        font-size: 8pt !important;
       }
 
       .example-box,
@@ -984,7 +1069,7 @@
     <header class="app-header no-print">
       <div class="app-title-wrap">
         <h1 class="app-title">Generator Powtórek i Testów – Klasa 5</h1>
-        <span class="version-badge">v5</span>
+        <span class="version-badge">v6</span>
       </div>
       <div id="apiStatusBadge" class="status-badge missing">
         <span class="status-dot"></span>
@@ -1018,9 +1103,9 @@
       <div class="field-group">
         <label for="modelSelect" class="field-label">Model AI</label>
         <select id="modelSelect" class="input-select">
-          <option value="gemini-3.5-pro" selected>Gemini 3.5 Pro – najdokładniejszy, polecany do dużych rozdziałów</option>
-          <option value="gemini-3.5-flash">Gemini 3.5 Flash – zbalansowany (szybki i dokładny)</option>
-          <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite – najszybszy, do krótszych materiałów</option>
+          <option value="gemini-3.5-flash" selected>Gemini 3.5 Flash – polecany, darmowy</option>
+          <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite – najszybszy</option>
+          <option value="gemini-3.5-pro">Gemini 3.5 Pro – wymaga wyższego limitu</option>
         </select>
       </div>
     </section>
@@ -1142,14 +1227,27 @@
     <!-- ==================== PASEK DRUKOWANIA ==================== -->
     <section id="printToolbar" class="card no-print hidden">
       <div class="print-toolbar">
-        <label class="checkbox-label">
-          <input type="checkbox" id="includeKeyCheckbox" checked />
-          <span>Drukuj razem z kluczem odpowiedzi</span>
-        </label>
+        <div class="print-options-col">
+          <label class="checkbox-label">
+            <input type="checkbox" id="twoUpCheckbox" />
+            <span>Układ oszczędny: 2 strony na arkusz (A4 poziomo)</span>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="includeKeyCheckbox" checked />
+            <span>Drukuj z kluczem odpowiedzi</span>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="toolbarMathGridCheckbox" checked />
+            <span>Kratka matematyczna w pytaniach otwartych</span>
+          </label>
+        </div>
         <button type="button" id="printBtn" class="btn btn-success">
           Drukuj / Zapisz PDF
         </button>
       </div>
+      <p id="twoUpHint" class="print-hint hidden">
+        Wskazówka na telefon: jeśli podgląd wydruku otworzy się pionowo, przełącz w nim orientację na <strong>Poziomą</strong>.
+      </p>
     </section>
 
     <!-- ==================== WYNIKI DO WYDRUKU A4 ==================== -->
@@ -1202,6 +1300,8 @@
       'use strict';
 
       const API_KEY_STORAGE = 'gemini_api_key_klasa5';
+      const MODEL_STORAGE = 'gemini_model_klasa5';
+      const TWO_UP_STORAGE = 'gemini_print_2up_klasa5';
       const RESULT_STORAGE = 'gemini_last_result_klasa5_v5';
 
       // Elementy DOM
@@ -1240,7 +1340,11 @@
       const statusBox = document.getElementById('statusBox');
 
       const printToolbar = document.getElementById('printToolbar');
+      const dynamicPageStyle = document.getElementById('dynamicPageStyle');
+      const twoUpCheckbox = document.getElementById('twoUpCheckbox');
+      const twoUpHint = document.getElementById('twoUpHint');
       const includeKeyCheckbox = document.getElementById('includeKeyCheckbox');
+      const toolbarMathGridCheckbox = document.getElementById('toolbarMathGridCheckbox');
       const printBtn = document.getElementById('printBtn');
       const resultsContainer = document.getElementById('resultsContainer');
       const testSection = document.getElementById('testSection');
@@ -1255,10 +1359,23 @@
         apiKeyInput.value = savedKey;
         updateApiStatus();
 
+        const savedModel = localStorage.getItem(MODEL_STORAGE);
+        if (savedModel && Array.from(modelSelect.options).some((opt) => opt.value === savedModel)) {
+          modelSelect.value = savedModel;
+        }
+
+        const savedTwoUp = localStorage.getItem(TWO_UP_STORAGE) === 'true';
+        twoUpCheckbox.checked = savedTwoUp;
+        applyPrintLayout();
+
         const savedResult = localStorage.getItem(RESULT_STORAGE);
         if (savedResult) {
           try {
             lastRenderedData = JSON.parse(savedResult);
+            if (typeof lastRenderedData._useMathGrid === 'boolean') {
+              chkMathGrid.checked = lastRenderedData._useMathGrid;
+              toolbarMathGridCheckbox.checked = lastRenderedData._useMathGrid;
+            }
             renderResult(lastRenderedData);
           } catch (e) {
             localStorage.removeItem(RESULT_STORAGE);
@@ -1266,21 +1383,22 @@
         }
       }
 
-      // ==================== OBSŁUGA KLUCZA API ====================
-      function updateApiStatus() {
-        const hasKey = apiKeyInput.value.trim().length > 10;
-        if (hasKey) {
-          apiStatusBadge.className = 'status-badge saved';
-          apiStatusText.textContent = 'Klucz zapisany';
-        } else {
-          apiStatusBadge.className = 'status-badge missing';
-          apiStatusText.textContent = 'Brak klucza API';
-        }
+      modelSelect.addEventListener('change', () => {
+        localStorage.setItem(MODEL_STORAGE, modelSelect.value);
+      });
+
+      function applyPrintLayout() {
+        const is2Up = twoUpCheckbox.checked;
+        document.body.classList.toggle('print-2up', is2Up);
+        twoUpHint.classList.toggle('hidden', !is2Up);
+        dynamicPageStyle.textContent = is2Up
+          ? '@page { size: A4 landscape; margin: 8mm; }'
+          : '@page { size: A4 portrait; margin: 12mm; }';
       }
 
-      apiKeyInput.addEventListener('input', () => {
-        localStorage.setItem(API_KEY_STORAGE, apiKeyInput.value.trim());
-        updateApiStatus();
+      twoUpCheckbox.addEventListener('change', () => {
+        localStorage.setItem(TWO_UP_STORAGE, String(twoUpCheckbox.checked));
+        applyPrintLayout();
       });
 
       toggleKeyBtn.addEventListener('click', () => {
@@ -1301,6 +1419,7 @@
         const subj = subjectSelect.value;
         chkMathFormulas.checked = subj === 'Matematyka';
         chkMathGrid.checked = subj === 'Matematyka';
+        toolbarMathGridCheckbox.checked = chkMathGrid.checked;
         chkTimeline.checked = subj === 'Historia';
         chkVocab.checked = subj === 'Język angielski';
 
@@ -1311,19 +1430,18 @@
       });
 
       // Przełączenie kratki odświeża również już wygenerowany test
-      chkMathGrid.addEventListener('change', () => {
+      function syncMathGrid(checked) {
+        chkMathGrid.checked = checked;
+        toolbarMathGridCheckbox.checked = checked;
         if (lastRenderedData) {
-          lastRenderedData._useMathGrid = chkMathGrid.checked;
+          lastRenderedData._useMathGrid = checked;
           localStorage.setItem(RESULT_STORAGE, JSON.stringify(lastRenderedData));
           renderResult(lastRenderedData);
         }
-      });
+      }
 
-      // ==================== SUWAKI ====================
-      closedSlider.addEventListener('input', () => {
-        closedVal.textContent = closedSlider.value;
-      });
-
+      chkMathGrid.addEventListener('change', () => syncMathGrid(chkMathGrid.checked));
+      toolbarMathGridCheckbox.addEventListener('change', () => syncMathGrid(toolbarMathGridCheckbox.checked));
       tfSlider.addEventListener('input', () => {
         tfVal.textContent = tfSlider.value;
       });
