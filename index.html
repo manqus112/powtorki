@@ -3,365 +3,1150 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Generator Powtórek i Testów – Klasa 5</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <title>Generator Powtórek i Testów – Klasa 5 (v2)</title>
   <style>
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    /* ==================== RESET I PODSTAWY ==================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
     }
+
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #059669;
+      --success-hover: #047857;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --amber-bg: #fef3c7;
+      --amber-text: #92400e;
+      --green-bg: #d1fae5;
+      --green-text: #065f46;
+      --radius: 14px;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==================== GŁÓWNY KONTENER (1 KOLUMNA) ==================== */
+    .container {
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* ==================== NAGŁÓWEK ==================== */
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .app-title-wrap {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .version-badge {
+      display: inline-block;
+      background: #e0e7ff;
+      color: #3730a3;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .status-badge.missing {
+      background: var(--amber-bg);
+      color: var(--amber-text);
+    }
+
+    .status-badge.saved {
+      background: var(--green-bg);
+      color: var(--green-text);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    /* ==================== KARTY SEKCJI ==================== */
+    .card {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    }
+
+    .card-title {
+      margin: 0 0 14px 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* ==================== FORMULARZE I POLA ==================== */
+    .field-group {
+      width: 100%;
+      margin-bottom: 14px;
+    }
+
+    .field-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .field-hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin: 0 0 8px 0;
+    }
+
+    .field-hint a {
+      color: var(--primary);
+      font-weight: 600;
+      text-decoration: underline;
+    }
+
+    .input-text,
+    .input-select {
+      width: 100%;
+      padding: 11px 13px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+
+    .input-text:focus,
+    .input-select:focus {
+      background: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .api-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .api-row .input-text {
+      flex: 1 1 240px;
+    }
+
+    /* ==================== PRZYCISKI ==================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      font-family: inherit;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background-color 0.15s, opacity 0.15s;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #cbd5e1;
+    }
+
+    .btn-danger-soft {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .btn-danger-soft:hover:not(:disabled) {
+      background: #fee2e2;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px 20px;
+      font-size: 1rem;
+      font-weight: 700;
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #ffffff;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: var(--success-hover);
+    }
+
+    /* ==================== STREFA WGRYWANIA PLIKÓW ==================== */
+    .dropzone {
+      display: block;
+      width: 100%;
+      border: 2px dashed #94a3b8;
+      border-radius: 12px;
+      padding: 26px 16px;
+      text-align: center;
+      background: #f8fafc;
+      cursor: pointer;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .dropzone-main {
+      display: block;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .dropzone-sub {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .hidden-input {
+      display: none;
+    }
+
+    .file-summary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 14px;
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .link-danger {
+      background: none;
+      border: none;
+      color: var(--danger);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
+      text-decoration: underline;
+    }
+
+    .warning-box {
+      background: var(--amber-bg);
+      color: var(--amber-text);
+      border: 1px solid #fcd34d;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      margin-bottom: 10px;
+    }
+
+    .file-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .file-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.85rem;
+    }
+
+    .file-item-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .file-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .file-badge.pdf {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .file-badge.jpg {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .file-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text);
+    }
+
+    .file-size {
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      flex-shrink: 0;
+    }
+
+    .file-remove {
+      background: none;
+      border: none;
+      color: #64748b;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .file-remove:hover {
+      background: #fee2e2;
+      color: var(--danger);
+    }
+
+    /* ==================== SUWAKI PYTAŃ ==================== */
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 560px) {
+      .sliders-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .slider-input {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .slider-val {
+      color: var(--primary);
+      font-weight: 800;
+    }
+
+    /* ==================== KOMUNIKATY STATUSU ==================== */
+    .status-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .status-box.info {
+      background: #eff6ff;
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+    }
+
+    .status-box.success {
+      background: var(--green-bg);
+      color: var(--green-text);
+      border: 1px solid #6ee7b7;
+    }
+
+    .status-box.error {
+      background: var(--danger-bg);
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+
+    /* ==================== PASEK DRUKOWANIA ==================== */
+    .print-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-label input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* ==================== WYNIKI (PODGLĄD I WYDRUK) ==================== */
+    .doc-header {
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 10px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+    }
+
+    .doc-kicker {
+      margin: 0;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .doc-title {
+      margin: 4px 0 0 0;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .student-meta {
+      font-size: 0.85rem;
+      color: var(--text);
+      text-align: right;
+      line-height: 1.7;
+    }
+
+    .note-block {
+      margin-bottom: 16px;
+    }
+
+    .note-block h3 {
+      margin: 0 0 6px 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .note-block ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    .note-block li {
+      margin-bottom: 5px;
+      font-size: 0.94rem;
+    }
+
+    .glossary-box {
+      margin-top: 18px;
+      padding: 14px 16px;
+      background: #f8fafc;
+      border: 1.5px solid #94a3b8;
+      border-left: 4px solid #0f172a;
+      border-radius: 8px;
+    }
+
+    .glossary-box h3 {
+      margin: 0 0 8px 0;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .glossary-box ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .glossary-box li {
+      margin-bottom: 5px;
+      font-size: 0.92rem;
+    }
+
+    .test-part-title {
+      margin: 18px 0 12px 0;
+      font-size: 0.85rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 4px;
+    }
+
+    .test-part-title:first-child {
+      margin-top: 0;
+    }
+
+    .question-item {
+      margin-bottom: 16px;
+    }
+
+    .question-text {
+      margin: 0 0 8px 0;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .points-tag {
+      font-weight: 400;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 16px;
+      padding-left: 14px;
+      font-size: 0.92rem;
+    }
+
+    @media (max-width: 520px) {
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
     .answer-lines {
-      background-image: repeating-linear-gradient(
-        to bottom,
-        transparent 0px,
-        transparent 27px,
-        #94a3b8 28px
-      );
-      height: 112px;
-      margin-top: 8px;
+      margin-top: 6px;
+      width: 100%;
     }
+
+    .answer-line {
+      height: 28px;
+      border-bottom: 1px dotted #64748b;
+      width: 100%;
+    }
+
+    .key-item {
+      margin-bottom: 10px;
+      font-size: 0.92rem;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .key-item:last-child {
+      border-bottom: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==================== REGUŁY DRUKU A4 ==================== */
     @media print {
-      body {
-        background: white !important;
-        color: black !important;
-        font-size: 11pt;
+      @page {
+        size: A4;
+        margin: 14mm;
       }
-      .no-print {
-        display: none !important;
+
+      html, body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-size: 11pt !important;
       }
-      .print-section {
-        box-shadow: none !important;
-        border: none !important;
+
+      .container {
+        max-width: 100% !important;
         padding: 0 !important;
         margin: 0 !important;
       }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .card {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border-radius: 0 !important;
+      }
+
       .page-break {
         page-break-before: always;
         break-before: page;
       }
+
       .avoid-break {
         page-break-inside: avoid;
         break-inside: avoid;
       }
-      body.hide-key-print #key-section {
+
+      body.hide-key-print #keySection {
         display: none !important;
+      }
+
+      .glossary-box {
+        background: #f8fafc !important;
+        border: 1px solid #000000 !important;
+        border-left: 4px solid #000000 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .answer-line {
+        border-bottom: 1px dotted #333333 !important;
+      }
+
+      .points-tag,
+      .doc-kicker {
+        color: #333333 !important;
       }
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 min-h-screen">
-  <div class="max-w-4xl mx-auto p-4 sm:p-6">
-    <!-- Panel sterowania (ukrywany przy druku) -->
-    <div class="no-print bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 mb-6">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
-        <div>
-          <h1 class="text-2xl font-extrabold text-slate-900">Generator Powtórek – Klasa 5</h1>
-          <p class="text-sm text-slate-500">Wgraj zdjęcia podręcznika lub plik PDF ze skanera Google Dysk</p>
-        </div>
-      </div>
+<body>
+  <div class="container">
 
-      <!-- Klucz API -->
-      <div class="mb-4">
-        <label for="apiKey" class="block text-sm font-semibold text-slate-700 mb-1">Klucz API Gemini</label>
-        <div class="flex gap-2">
+    <!-- ==================== NAGŁÓWEK ==================== -->
+    <header class="app-header no-print">
+      <div class="app-title-wrap">
+        <h1 class="app-title">Generator Powtórek i Testów – Klasa 5</h1>
+        <span class="version-badge">v2</span>
+      </div>
+      <div id="apiStatusBadge" class="status-badge missing">
+        <span class="status-dot"></span>
+        <span id="apiStatusText">Brak klucza API</span>
+      </div>
+    </header>
+
+    <!-- ==================== KLUCZ API GEMINI ==================== -->
+    <section class="card no-print">
+      <div class="field-group">
+        <label for="apiKeyInput" class="field-label">Klucz API Gemini</label>
+        <p class="field-hint">
+          Klucz zapisuje się wyłącznie w pamięci tej przeglądarki. Darmowy klucz wygenerujesz w
+          <a href="https://aistudio.google.com" target="_blank" rel="noopener noreferrer">Google AI Studio</a>.
+        </p>
+        <div class="api-row">
           <input
             type="password"
-            id="apiKey"
-            placeholder="Wklej swój klucz API (zapisuje się lokalnie w przeglądarce)"
-            class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            id="apiKeyInput"
+            class="input-text"
+            placeholder="Wklej swój klucz API (zaczyna się od AIza...)"
+            autocomplete="off"
           />
-          <button
-            type="button"
-            id="clearKeyBtn"
-            class="px-3.5 py-2.5 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition"
-          >
-            Wyczyść
-          </button>
+          <button type="button" id="toggleKeyBtn" class="btn btn-secondary">Pokaż</button>
+          <button type="button" id="clearKeyBtn" class="btn btn-danger-soft">Wyczyść</button>
         </div>
       </div>
+    </section>
 
-      <!-- Przedmiot / Temat i Model -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+    <!-- ==================== 1. WGRYWANIE PLIKÓW ==================== -->
+    <section class="card no-print">
+      <h2 class="card-title">1. Dodaj zdjęcia stron lub plik PDF</h2>
+
+      <label for="fileInput" id="dropzone" class="dropzone">
+        <span class="dropzone-main">Kliknij tutaj lub upuść zdjęcia / plik PDF</span>
+        <span class="dropzone-sub">Obsługuje zdjęcia (JPG, PNG, WEBP) oraz skany PDF (np. z Dysku Google). Zdjęcia są automatycznie kompresowane.</span>
+        <input
+          type="file"
+          id="fileInput"
+          class="hidden-input"
+          accept="image/*,application/pdf"
+          multiple
+        />
+      </label>
+
+      <div id="fileListWrapper" class="hidden">
+        <div class="file-summary-bar">
+          <span id="fileSummaryText">Wybrano: 0 plików (0.00 MB)</span>
+          <button type="button" id="clearFilesBtn" class="link-danger">Usuń wszystkie</button>
+        </div>
+        <div id="sizeWarning" class="warning-box hidden">
+          <strong>Uwaga:</strong> Łączny rozmiar plików przekracza 18 MB. Zapytanie do API może zostać odrzucone – w razie błędu podziel materiał na dwie mniejsze części.
+        </div>
+        <ul id="fileList" class="file-list"></ul>
+      </div>
+    </section>
+
+    <!-- ==================== 2. USTAWIENIA POWTÓRKI I TESTU ==================== -->
+    <section class="card no-print">
+      <h2 class="card-title">2. Ustawienia powtórki i testu</h2>
+
+      <div class="field-group">
+        <label for="topicInput" class="field-label">Przedmiot / Dział (opcjonalnie)</label>
+        <input
+          type="text"
+          id="topicInput"
+          class="input-text"
+          placeholder="np. Historia – Starożytna Grecja"
+        />
+      </div>
+
+      <div class="field-group">
+        <label for="modelSelect" class="field-label">Model AI</label>
+        <select id="modelSelect" class="input-select">
+          <option value="gemini-2.5-flash" selected>gemini-2.5-flash (szybki, polecany)</option>
+          <option value="gemini-2.5-pro">gemini-2.5-pro (dokładniejszy)</option>
+        </select>
+      </div>
+
+      <div class="field-group sliders-grid">
         <div>
-          <label for="topic" class="block text-sm font-semibold text-slate-700 mb-1">Przedmiot / Dział (opcjonalnie)</label>
-          <input
-            type="text"
-            id="topic"
-            placeholder="np. Historia – Starożytna Grecja"
-            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
+          <label for="closedSlider" class="field-label">
+            Pytania zamknięte (ABCD): <span id="closedVal" class="slider-val">5</span>
+          </label>
+          <input type="range" id="closedSlider" class="slider-input" min="0" max="15" value="5" />
         </div>
         <div>
-          <label for="modelSelect" class="block text-sm font-semibold text-slate-700 mb-1">Model AI</label>
-          <select
-            id="modelSelect"
-            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-          >
-            <option value="gemini-2.5-flash" selected>Gemini 2.5 Flash (szybki, polecany)</option>
-            <option value="gemini-2.5-pro">Gemini 2.5 Pro (dokładniejszy)</option>
-          </select>
+          <label for="openSlider" class="field-label">
+            Pytania otwarte: <span id="openVal" class="slider-val">5</span>
+          </label>
+          <input type="range" id="openSlider" class="slider-input" min="0" max="15" value="5" />
         </div>
       </div>
 
-      <!-- Wgrywanie plików -->
-      <div class="mb-4">
-        <label class="block text-sm font-semibold text-slate-700 mb-1">Zdjęcia stron lub pliki PDF</label>
-        <label
-          for="fileInput"
-          class="flex flex-col items-center justify-center w-full border-2 border-dashed border-slate-300 rounded-2xl p-6 cursor-pointer hover:border-blue-500 hover:bg-blue-50/40 transition"
-        >
-          <span class="text-sm font-semibold text-blue-600">Kliknij, aby wybrać zdjęcia lub PDF</span>
-          <span class="text-xs text-slate-500 mt-1">Obsługuje JPG, PNG, WEBP oraz PDF (np. ze skanera Dysk Google)</span>
-          <input id="fileInput" type="file" accept="image/*,application/pdf" multiple class="hidden" />
-        </label>
-      </div>
-
-      <!-- Lista plików i rozmiar -->
-      <div id="fileListContainer" class="hidden mb-4">
-        <div class="flex items-center justify-between text-xs font-medium text-slate-600 mb-2">
-          <span id="fileSummary">Wybrano: 0 plików</span>
-          <button type="button" id="clearFilesBtn" class="text-red-600 hover:underline">Usuń wszystkie</button>
-        </div>
-        <div id="sizeWarning" class="hidden mb-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs">
-          Łączny rozmiar przekracza 18 MB. Zapytanie może się nie udać – podziel materiał na dwie mniejsze części.
-        </div>
-        <ul id="fileList" class="space-y-1.5 max-h-44 overflow-y-auto text-xs"></ul>
-      </div>
-
-      <!-- Przycisk generowania -->
-      <button
-        type="button"
-        id="generateBtn"
-        class="w-full py-3.5 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 text-white font-bold text-sm transition shadow-sm"
-      >
-        Generuj powtórkę i test (10 pytań)
+      <button type="button" id="generateBtn" class="btn btn-primary">
+        Generuj powtórkę i test
       </button>
 
-      <div id="statusBox" class="hidden mt-4 p-3.5 rounded-xl text-sm"></div>
-    </div>
+      <div id="statusBox" class="status-box hidden"></div>
+    </section>
 
-    <!-- Pasek akcji wydruku -->
-    <div id="printToolbar" class="no-print hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-4 mb-6 flex flex-wrap items-center justify-between gap-3">
-      <label class="inline-flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer">
-        <input type="checkbox" id="includeKeyCheckbox" checked class="w-4 h-4 rounded text-blue-600" />
-        Drukuj razem z kluczem odpowiedzi
-      </label>
-      <div class="flex gap-2">
-        <button
-          type="button"
-          id="printBtn"
-          class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition"
-        >
+    <!-- ==================== PASEK DRUKOWANIA ==================== -->
+    <section id="printToolbar" class="card no-print hidden">
+      <div class="print-toolbar">
+        <label class="checkbox-label">
+          <input type="checkbox" id="includeKeyCheckbox" checked />
+          <span>Drukuj razem z kluczem odpowiedzi</span>
+        </label>
+        <button type="button" id="printBtn" class="btn btn-success">
           Drukuj / Zapisz PDF
         </button>
       </div>
-    </div>
+    </section>
 
-    <!-- Wynik do wydruku -->
-    <div id="resultContainer" class="hidden space-y-6">
-      <!-- Sekcja 1: Materiał do powtórki -->
-      <section id="notes-section" class="print-section bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
-        <div class="border-b-2 border-slate-900 pb-3 mb-5">
-          <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Materiał do powtórki • Klasa 5</p>
-          <h2 id="resTitle" class="text-2xl font-extrabold text-slate-900 mt-1"></h2>
-        </div>
-        <div id="resNotes" class="space-y-4 text-sm leading-relaxed"></div>
-      </section>
+    <!-- ==================== WYNIKI DO WYDRUKU A4 ==================== -->
+    <div id="resultsContainer" class="hidden">
 
-      <!-- Sekcja 2: Test -->
-      <section id="test-section" class="print-section page-break bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
-        <div class="border-b-2 border-slate-900 pb-3 mb-5 flex flex-wrap justify-between items-end gap-2">
+      <!-- SEKCJA A: MATERIAŁ DO POWTÓRKI -->
+      <article id="notesSection" class="card">
+        <div class="doc-header">
           <div>
-            <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Sprawdzian próbny • Klasa 5</p>
-            <h2 id="testTitle" class="text-xl font-extrabold text-slate-900 mt-1"></h2>
-          </div>
-          <div class="text-xs text-slate-600 text-right">
-            <div>Imię: ______________________</div>
-            <div class="mt-1">Wynik: ______ / <span id="maxPoints">15</span> pkt</div>
+            <p class="doc-kicker">Materiał do powtórki • Klasa 5</p>
+            <h2 id="notesTitle" class="doc-title"></h2>
           </div>
         </div>
-        <div id="resTest" class="space-y-5 text-sm"></div>
-      </section>
+        <div id="notesBody"></div>
+      </article>
 
-      <!-- Sekcja 3: Klucz odpowiedzi -->
-      <section id="key-section" class="print-section page-break bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
-        <div class="border-b-2 border-slate-900 pb-3 mb-5">
-          <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Dla rodzica</p>
-          <h2 class="text-xl font-extrabold text-slate-900 mt-1">Klucz odpowiedzi</h2>
+      <!-- SEKCJA B: SPRAWDZIAN PRÓBNY -->
+      <article id="testSection" class="card page-break">
+        <div class="doc-header">
+          <div>
+            <p class="doc-kicker">Sprawdzian próbny • Klasa 5</p>
+            <h2 id="testTitle" class="doc-title"></h2>
+          </div>
+          <div class="student-meta">
+            <div>Imię: ______________________</div>
+            <div>Wynik: ______ / <span id="maxPoints">15</span> pkt</div>
+          </div>
         </div>
-        <div id="resKey" class="space-y-3 text-sm"></div>
-      </section>
+        <div id="testBody"></div>
+      </article>
+
+      <!-- SEKCJA C: KLUCZ ODPOWIEDZI -->
+      <article id="keySection" class="card page-break">
+        <div class="doc-header">
+          <div>
+            <p class="doc-kicker">Klucz odpowiedzi (Dla rodzica)</p>
+            <h2 id="keyTitle" class="doc-title"></h2>
+          </div>
+        </div>
+        <div id="keyBody"></div>
+      </article>
+
     </div>
+
   </div>
 
+  <!-- ==================== LOGIKA APLIKACJI (JAVASCRIPT) ==================== -->
   <script>
-    const apiKeyInput = document.getElementById('apiKey');
-    const clearKeyBtn = document.getElementById('clearKeyBtn');
-    const topicInput = document.getElementById('topic');
-    const modelSelect = document.getElementById('modelSelect');
-    const fileInput = document.getElementById('fileInput');
-    const fileListContainer = document.getElementById('fileListContainer');
-    const fileListEl = document.getElementById('fileList');
-    const fileSummaryEl = document.getElementById('fileSummary');
-    const sizeWarningEl = document.getElementById('sizeWarning');
-    const clearFilesBtn = document.getElementById('clearFilesBtn');
-    const generateBtn = document.getElementById('generateBtn');
-    const statusBox = document.getElementById('statusBox');
-    const printToolbar = document.getElementById('printToolbar');
-    const includeKeyCheckbox = document.getElementById('includeKeyCheckbox');
-    const printBtn = document.getElementById('printBtn');
-    const resultContainer = document.getElementById('resultContainer');
+    (function () {
+      'use strict';
 
-    let preparedFiles = [];
+      const API_KEY_STORAGE = 'gemini_api_key_klasa5';
+      const RESULT_STORAGE = 'gemini_last_result_klasa5_v2';
 
-    apiKeyInput.value = localStorage.getItem('gemini_api_key_klasa5') || '';
-    const savedResult = localStorage.getItem('last_result_klasa5');
-    if (savedResult) {
-      try {
-        renderResult(JSON.parse(savedResult));
-      } catch {}
-    }
+      // Elementy DOM
+      const apiStatusBadge = document.getElementById('apiStatusBadge');
+      const apiStatusText = document.getElementById('apiStatusText');
+      const apiKeyInput = document.getElementById('apiKeyInput');
+      const toggleKeyBtn = document.getElementById('toggleKeyBtn');
+      const clearKeyBtn = document.getElementById('clearKeyBtn');
 
-    apiKeyInput.addEventListener('input', () => {
-      localStorage.setItem('gemini_api_key_klasa5', apiKeyInput.value.trim());
-    });
+      const dropzone = document.getElementById('dropzone');
+      const fileInput = document.getElementById('fileInput');
+      const fileListWrapper = document.getElementById('fileListWrapper');
+      const fileSummaryText = document.getElementById('fileSummaryText');
+      const sizeWarning = document.getElementById('sizeWarning');
+      const fileList = document.getElementById('fileList');
+      const clearFilesBtn = document.getElementById('clearFilesBtn');
 
-    clearKeyBtn.addEventListener('click', () => {
-      apiKeyInput.value = '';
-      localStorage.removeItem('gemini_api_key_klasa5');
-    });
+      const topicInput = document.getElementById('topicInput');
+      const modelSelect = document.getElementById('modelSelect');
+      const closedSlider = document.getElementById('closedSlider');
+      const closedVal = document.getElementById('closedVal');
+      const openSlider = document.getElementById('openSlider');
+      const openVal = document.getElementById('openVal');
+      const generateBtn = document.getElementById('generateBtn');
+      const statusBox = document.getElementById('statusBox');
 
-    includeKeyCheckbox.addEventListener('change', () => {
-      document.body.classList.toggle('hide-key-print', !includeKeyCheckbox.checked);
-    });
+      const printToolbar = document.getElementById('printToolbar');
+      const includeKeyCheckbox = document.getElementById('includeKeyCheckbox');
+      const printBtn = document.getElementById('printBtn');
+      const resultsContainer = document.getElementById('resultsContainer');
 
-    printBtn.addEventListener('click', () => window.print());
+      // Tablica wgranych plików: { name, mimeType, base64, sizeBytes }
+      let preparedFiles = [];
 
-    clearFilesBtn.addEventListener('click', () => {
-      preparedFiles = [];
-      fileInput.value = '';
-      updateFileListUI();
-    });
+      // ==================== INICJALIZACJA ====================
+      function init() {
+        const savedKey = localStorage.getItem(API_KEY_STORAGE) || '';
+        apiKeyInput.value = savedKey;
+        updateApiStatus();
 
-    fileInput.addEventListener('change', async (e) => {
-      const files = Array.from(e.target.files || []);
-      if (!files.length) return;
-      showStatus('Przetwarzanie i kompresja plików...', 'info');
-      for (const file of files) {
-        try {
-          if (file.type === 'application/pdf') {
-            const base64 = await readFileAsBase64(file);
-            preparedFiles.push({
-              name: file.name,
-              mimeType: 'application/pdf',
-              base64,
-              sizeBytes: file.size
-            });
-          } else if (file.type.startsWith('image/')) {
-            const compressed = await compressImage(file, 1400, 0.78);
-            preparedFiles.push({
-              name: file.name,
-              mimeType: 'image/jpeg',
-              base64: compressed.base64,
-              sizeBytes: compressed.sizeBytes
-            });
+        const savedResult = localStorage.getItem(RESULT_STORAGE);
+        if (savedResult) {
+          try {
+            renderResult(JSON.parse(savedResult));
+          } catch (e) {
+            localStorage.removeItem(RESULT_STORAGE);
           }
-        } catch (err) {
-          console.error(err);
         }
       }
-      fileInput.value = '';
-      hideStatus();
-      updateFileListUI();
-    });
 
-    function readFileAsBase64(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result.split(',')[1]);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
+      // ==================== OBSŁUGA KLUCZA API ====================
+      function updateApiStatus() {
+        const hasKey = apiKeyInput.value.trim().length > 10;
+        if (hasKey) {
+          apiStatusBadge.className = 'status-badge saved';
+          apiStatusText.textContent = 'Klucz zapisany';
+        } else {
+          apiStatusBadge.className = 'status-badge missing';
+          apiStatusText.textContent = 'Brak klucza API';
+        }
+      }
+
+      apiKeyInput.addEventListener('input', () => {
+        localStorage.setItem(API_KEY_STORAGE, apiKeyInput.value.trim());
+        updateApiStatus();
       });
-    }
 
-    function compressImage(file, maxDim, quality) {
-      return new Promise((resolve, reject) => {
-        const img = new Image();
-        const url = URL.createObjectURL(file);
-        img.onload = () => {
-          URL.revokeObjectURL(url);
-          let { width, height } = img;
-          if (width > maxDim || height > maxDim) {
-            if (width > height) {
-              height = Math.round((height * maxDim) / width);
-              width = maxDim;
+      toggleKeyBtn.addEventListener('click', () => {
+        const isPass = apiKeyInput.type === 'password';
+        apiKeyInput.type = isPass ? 'text' : 'password';
+        toggleKeyBtn.textContent = isPass ? 'Ukryj' : 'Pokaż';
+      });
+
+      clearKeyBtn.addEventListener('click', () => {
+        apiKeyInput.value = '';
+        localStorage.removeItem(API_KEY_STORAGE);
+        updateApiStatus();
+        showStatus('Usunięto klucz API z pamięci przeglądarki.', 'info');
+      });
+
+      // ==================== SUWAKI ====================
+      closedSlider.addEventListener('input', () => {
+        closedVal.textContent = closedSlider.value;
+      });
+
+      openSlider.addEventListener('input', () => {
+        openVal.textContent = openSlider.value;
+      });
+
+      // ==================== WGRYWANIE I KOMPRESJA PLIKÓW ====================
+      fileInput.addEventListener('change', (e) => {
+        handleIncomingFiles(e.target.files);
+        fileInput.value = '';
+      });
+
+      dropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropzone.classList.add('dragover');
+      });
+
+      dropzone.addEventListener('dragleave', () => {
+        dropzone.classList.remove('dragover');
+      });
+
+      dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('dragover');
+        if (e.dataTransfer && e.dataTransfer.files) {
+          handleIncomingFiles(e.dataTransfer.files);
+        }
+      });
+
+      clearFilesBtn.addEventListener('click', () => {
+        preparedFiles = [];
+        renderFileList();
+        hideStatus();
+      });
+
+      async function handleIncomingFiles(fileListObj) {
+        const files = Array.from(fileListObj || []).filter(
+          (f) => f.type.startsWith('image/') || f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf')
+        );
+
+        if (!files.length) {
+          showStatus('Wybierz zdjęcia (JPG, PNG, WEBP) lub pliki PDF.', 'error');
+          return;
+        }
+
+        showStatus(`Przetwarzanie ${files.length} plik(ów)...`, 'info');
+
+        for (const file of files) {
+          try {
+            const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+            if (isPdf) {
+              const base64 = await readFileAsBase64(file);
+              preparedFiles.push({
+                name: file.name,
+                mimeType: 'application/pdf',
+                base64,
+                sizeBytes: file.size
+              });
             } else {
-              width = Math.round((width * maxDim) / height);
-              height = maxDim;
+              const compressed = await compressImage(file, 1400, 0.78);
+              preparedFiles.push({
+                name: file.name,
+                mimeType: 'image/jpeg',
+                base64: compressed.base64,
+                sizeBytes: compressed.sizeBytes
+              });
             }
+          } catch (err) {
+            console.error(err);
+            showStatus(`Nie udało się wczytać pliku: ${file.name}`, 'error');
           }
-          const canvas = document.createElement('canvas');
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, width, height);
-          const dataUrl = canvas.toDataURL('image/jpeg', quality);
-          const base64 = dataUrl.split(',')[1];
-          const sizeBytes = Math.round((base64.length * 3) / 4);
-          resolve({ base64, sizeBytes });
-        };
-        img.onerror = reject;
-        img.src = url;
-      });
-    }
+        }
 
-    function updateFileListUI() {
-      if (!preparedFiles.length) {
-        fileListContainer.classList.add('hidden');
-        return;
+        hideStatus();
+        renderFileList();
       }
-      fileListContainer.classList.remove('hidden');
-      const totalMB = preparedFiles.reduce((acc, f) => acc + f.sizeBytes, 0) / (1024 * 1024);
-      fileSummaryEl.textContent = `Wybrano: ${preparedFiles.length} plik(ów) • Łącznie: ${totalMB.toFixed(2)} MB`;
-      sizeWarningEl.classList.toggle('hidden', totalMB <= 18);
 
-      fileListEl.innerHTML = '';
-      preparedFiles.forEach((f, idx) => {
-        const li = document.createElement('li');
-        li.className = 'flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5';
-        const badge = f.mimeType === 'application/pdf' ? 'PDF' : 'JPG';
-        li.innerHTML = `
-          <span class="truncate pr-2"><strong class="text-blue-600">[${badge}]</strong> ${escapeHtml(f.name)} (${(f.sizeBytes / (1024 * 1024)).toFixed(2)} MB)</span>
-          <button type="button" class="text-slate-400 hover:text-red-600 font-bold" data-idx="${idx}">✕</button>
-        `;
-        li.querySelector('button').addEventListener('click', () => {
-          preparedFiles.splice(idx, 1);
-          updateFileListUI();
+      function readFileAsBase64(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const result = typeof reader.result === 'string' ? reader.result : '';
+            resolve(result.includes(',') ? result.split(',')[1] : '');
+          };
+          reader.onerror = () => reject(new Error('Błąd odczytu pliku PDF'));
+          reader.readAsDataURL(file);
         });
-        fileListEl.appendChild(li);
-      });
-    }
-
-    generateBtn.addEventListener('click', async () => {
-      const apiKey = apiKeyInput.value.trim();
-      if (!apiKey) {
-        showStatus('Wklej najpierw klucz API Gemini.', 'error');
-        return;
-      }
-      if (!preparedFiles.length) {
-        showStatus('Dodaj przynajmniej jedno zdjęcie lub plik PDF.', 'error');
-        return;
       }
 
-      generateBtn.disabled = true;
-      showStatus('Analizuję strony podręcznika i układam powtórkę oraz test (może to potrwać 15–40 sekund)...', 'info');
+      function compressImage(file, maxSide, quality) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          const url = URL.createObjectURL(file);
+          img.onload = () => {
+            URL.revokeObjectURL(url);
+            let width = img.width;
+            let height = img.height;
 
-      const topicText = topicInput.value.trim() ? `Temat/przedmiot podany przez rodzica: ${topicInput.value.trim()}.` : '';
-      const prompt = `Jesteś doświadczonym polskim nauczycielem szkoły podstawowej (klasa 5, uczeń ma 11 lat).
-Na podstawie załączonych zdjęć/PDF stron podręcznika przygotuj szczegółowy materiał do powtórki oraz test sprawdzający.
-${topicText}
+            if (width > maxSide || height > maxSide) {
+              if (width > height) {
+                height = Math.round((height * maxSide) / width);
+                width = maxSide;
+              } else {
+                width = Math.round((width * maxSide) / height);
+                height = maxSide;
+              }
+            }
+
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, width, height);
+            ctx.drawImage(img, 0, 0, width, height);
+
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            const base64 = dataUrl.split(',')[1];
+            const sizeBytes = Math.round((base64.length * 3) / 4);
+            resolve({ base64, sizeBytes });
+          };
+          img.onerror = () => {
+            URL.revokeObjectURL(url);
+            reject(new Error('Błąd odczytu obrazu'));
+          };
+          img.src = url;
+        });
+      }
+
+      function renderFileList() {
+        if (!preparedFiles.length) {
+          fileListWrapper.classList.add('hidden');
+          fileList.innerHTML = '';
+          return;
+        }
+
+        fileListWrapper.classList.remove('hidden');
+        const totalBytes = preparedFiles.reduce((sum, f) => sum + f.sizeBytes, 0);
+        const totalMB = totalBytes / (1024 * 1024);
+
+        fileSummaryText.textContent = `Wybrano: ${preparedFiles.length} plik(ów) • Łącznie: ${totalMB.toFixed(2)} MB`;
+        sizeWarning.classList.toggle('hidden', totalMB <= 18);
+
+        fileList.innerHTML = '';
+        preparedFiles.forEach((f, idx) => {
+          const li = document.createElement('li');
+          li.className = 'file-item';
+          const isPdf = f.mimeType === 'application/pdf';
+          const sizeMB = (f.sizeBytes / (1024 * 1024)).toFixed(2);
+
+          li.innerHTML = `
+            <div class="file-item-info">
+              <span class="file-badge ${isPdf ? 'pdf' : 'jpg'}">${isPdf ? '[PDF]' : '[JPG]'}</span>
+              <span class="file-name" title="${escapeHtml(f.name)}">${escapeHtml(f.name)}</span>
+              <span class="file-size">${sizeMB} MB</span>
+            </div>
+            <button type="button" class="file-remove" title="Usuń plik">✕</button>
+          `;
+
+          li.querySelector('.file-remove').addEventListener('click', () => {
+            preparedFiles.splice(idx, 1);
+            renderFileList();
+          });
+
+          fileList.appendChild(li);
+        });
+      }
+
+      // ==================== GENEROWANIE PRZEZ GEMINI API ====================
+      generateBtn.addEventListener('click', async () => {
+        const apiKey = apiKeyInput.value.trim();
+        if (!apiKey) {
+          showStatus('Wklej najpierw klucz API Gemini w polu na górze strony.', 'error');
+          return;
+        }
+
+        if (!preparedFiles.length) {
+          showStatus('Dodaj przynajmniej jedno zdjęcie strony lub plik PDF z podręcznika.', 'error');
+          return;
+        }
+
+        const closedCount = parseInt(closedSlider.value, 10);
+        const openCount = parseInt(openSlider.value, 10);
+        const model = modelSelect.value;
+        const topic = topicInput.value.trim();
+
+        generateBtn.disabled = true;
+        showStatus(`Analizuję ${preparedFiles.length} plik(ów) za pomocą ${model}... Może to potrwać 15–40 sekund.`, 'info');
+
+        const topicLine = topic ? `Przedmiot / dział wskazany przez rodzica: ${topic}.` : '';
+
+        const prompt = `Jesteś doświadczonym polskim nauczycielem szkoły podstawowej (klasa 5, uczeń w wieku 11 lat).
+Przeanalizuj dokładnie WSZYSTKIE załączone zdjęcia stron i/lub pliki PDF z podręcznika.
+${topicLine}
+Na podstawie wyłącznie załączonych materiałów przygotuj szczegółową, przejrzystą notatkę do powtórki przed sprawdzianem oraz test sprawdzający.
 
 Zwróć odpowiedź WYŁĄCZNIE jako poprawny obiekt JSON o dokładnie takiej strukturze:
 {
@@ -369,11 +1154,17 @@ Zwróć odpowiedź WYŁĄCZNIE jako poprawny obiekt JSON o dokładnie takiej str
   "sections": [
     {
       "heading": "Nazwa podtematu",
-      "points": ["Konkretny, zrozumiały punkt do zapamiętania...", "Kolejny punkt..."]
+      "points": [
+        "Konkretny, prosty i rzetelny punkt do zapamiętania...",
+        "Kolejny punkt..."
+      ]
     }
   ],
   "glossary": [
-    { "term": "Ważne pojęcie lub data", "definition": "Krótkie, jasne wyjaśnienie dla 5-klasisty" }
+    {
+      "term": "Ważne pojęcie, postać lub data",
+      "definition": "Krótkie, jasne wyjaśnienie dla 5-klasisty"
+    }
   ],
   "closedQuestions": [
     {
@@ -387,167 +1178,205 @@ Zwróć odpowiedź WYŁĄCZNIE jako poprawny obiekt JSON o dokładnie takiej str
     {
       "question": "Treść pytania otwartego",
       "points": 2,
-      "modelAnswer": "Wzorcowa odpowiedź i za co przyznać punkty"
+      "modelAnswer": "Wzorcowa odpowiedź dla rodzica i za co przyznać punkty"
     }
   ]
 }
 
 Wymagania:
-- Język prosty, konkretny, dopasowany do 5 klasy podstawówki, w 100% oparty na załączonych materiałach.
-- Dokładnie 5 pytań zamkniętych (closedQuestions, po 1 pkt) i dokładnie 5 pytań otwartych (openQuestions, po 2 pkt).
-- Bez żadnych dopisków przed ani po JSON-ie.`;
+- Język zrozumiały dla ucznia 5 klasy szkoły podstawowej.
+- Dokładnie ${closedCount} pytań zamkniętych w "closedQuestions" (jeśli 0, zwróć pustą tablicę []).
+- Dokładnie ${openCount} pytań otwartych w "openQuestions" (jeśli 0, zwróć pustą tablicę []).
+- Bez żadnego tekstu przed ani po obiekcie JSON.`;
 
-      const parts = [{ text: prompt }];
-      preparedFiles.forEach((f) => {
-        parts.push({
-          inline_data: {
-            mime_type: f.mimeType,
-            data: f.base64
-          }
-        });
-      });
-
-      const model = modelSelect.value;
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-
-      try {
-        const response = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts }],
-            generationConfig: {
-              responseMimeType: 'application/json',
-              temperature: 0.3
+        const parts = [{ text: prompt }];
+        for (const f of preparedFiles) {
+          parts.push({
+            inline_data: {
+              mime_type: f.mimeType,
+              data: f.base64
             }
-          })
-        });
-
-        const data = await response.json();
-        if (!response.ok) {
-          throw new Error(data?.error?.message || `Błąd HTTP ${response.status}`);
+          });
         }
 
-        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!rawText) throw new Error('Model nie zwrócił treści.');
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
-        const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
-        const parsed = JSON.parse(cleaned);
-        localStorage.setItem('last_result_klasa5', JSON.stringify(parsed));
-        renderResult(parsed);
-        showStatus('Gotowe! Możesz teraz wydrukować materiały lub zapisać jako PDF.', 'success');
-      } catch (err) {
-        console.error(err);
-        showStatus(`Błąd: ${err.message}`, 'error');
-      } finally {
-        generateBtn.disabled = false;
-      }
-    });
+        try {
+          const response = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts }],
+              generationConfig: {
+                responseMimeType: 'application/json',
+                temperature: 0.3
+              }
+            })
+          });
 
-    function renderResult(data) {
-      document.getElementById('resTitle').textContent = data.title || 'Powtórka wiadomości';
-      document.getElementById('testTitle').textContent = data.title || 'Test sprawdzający';
+          const data = await response.json();
+          if (!response.ok) {
+            throw new Error(data?.error?.message || `Błąd serwera (HTTP ${response.status})`);
+          }
 
-      const resNotes = document.getElementById('resNotes');
-      resNotes.innerHTML = '';
+          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!rawText) {
+            throw new Error('Model nie zwrócił żadnej treści. Spróbuj ponownie.');
+          }
 
-      (data.sections || []).forEach((sec) => {
-        const div = document.createElement('div');
-        div.className = 'avoid-break';
-        div.innerHTML = `
-          <h3 class="text-base font-bold text-slate-900 mb-1.5">${escapeHtml(sec.heading)}</h3>
-          <ul class="list-disc pl-5 space-y-1 text-slate-800">
-            ${(sec.points || []).map((p) => `<li>${escapeHtml(p)}</li>`).join('')}
-          </ul>
-        `;
-        resNotes.appendChild(div);
+          const cleanJson = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+          const parsed = JSON.parse(cleanJson);
+
+          localStorage.setItem(RESULT_STORAGE, JSON.stringify(parsed));
+          renderResult(parsed);
+          showStatus('Gotowe! Materiał do powtórki i test zostały wygenerowane poniżej.', 'success');
+          printToolbar.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } catch (err) {
+          console.error(err);
+          showStatus(`Błąd: ${err.message}`, 'error');
+        } finally {
+          generateBtn.disabled = false;
+        }
       });
 
-      if (data.glossary && data.glossary.length) {
-        const glDiv = document.createElement('div');
-        glDiv.className = 'avoid-break mt-4 p-4 rounded-xl bg-slate-50 border border-slate-200';
-        glDiv.innerHTML = `
-          <h3 class="text-base font-bold text-slate-900 mb-2">Zapamiętaj (ważne pojęcia i daty)</h3>
-          <ul class="space-y-1.5 text-slate-800">
-            ${data.glossary.map((g) => `<li><strong>${escapeHtml(g.term)}:</strong> ${escapeHtml(g.definition)}</li>`).join('')}
-          </ul>
-        `;
-        resNotes.appendChild(glDiv);
-      }
+      // ==================== RENDEROWANIE WYNIKU DO DRUKU ====================
+      function renderResult(data) {
+        const title = data.title || 'Powtórka wiadomości';
+        document.getElementById('notesTitle').textContent = title;
+        document.getElementById('testTitle').textContent = title;
+        document.getElementById('keyTitle').textContent = title;
 
-      const resTest = document.getElementById('resTest');
-      const resKey = document.getElementById('resKey');
-      resTest.innerHTML = '';
-      resKey.innerHTML = '';
+        // 1. Notatka do powtórki
+        const notesBody = document.getElementById('notesBody');
+        notesBody.innerHTML = '';
 
-      let qNum = 1;
-      let totalPoints = 0;
-
-      if (data.closedQuestions?.length) {
-        resTest.innerHTML += `<h3 class="font-bold text-slate-900 uppercase text-xs tracking-wider">Część I – Pytania zamknięte (wybierz jedną poprawną odpowiedź)</h3>`;
-        data.closedQuestions.forEach((q) => {
-          totalPoints += 1;
-          const qDiv = document.createElement('div');
-          qDiv.className = 'avoid-break';
-          qDiv.innerHTML = `
-            <p class="font-semibold text-slate-900">${qNum}. ${escapeHtml(q.question)} <span class="text-xs font-normal text-slate-500">(1 pkt)</span></p>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 mt-1.5 pl-4 text-slate-800">
-              ${(q.options || []).map((opt) => `<div>${escapeHtml(opt)}</div>`).join('')}
-            </div>
+        (data.sections || []).forEach((sec) => {
+          const block = document.createElement('div');
+          block.className = 'note-block avoid-break';
+          block.innerHTML = `
+            <h3>${escapeHtml(sec.heading)}</h3>
+            <ul>
+              ${(sec.points || []).map((p) => `<li>${escapeHtml(p)}</li>`).join('')}
+            </ul>
           `;
-          resTest.appendChild(qDiv);
-
-          const kDiv = document.createElement('div');
-          kDiv.innerHTML = `<strong>${qNum}.</strong> Poprawna odpowiedź: <strong>${escapeHtml(q.correct)}</strong>${q.explanation ? ` – ${escapeHtml(q.explanation)}` : ''}`;
-          resKey.appendChild(kDiv);
-          qNum++;
+          notesBody.appendChild(block);
         });
-      }
 
-      if (data.openQuestions?.length) {
-        resTest.innerHTML += `<h3 class="font-bold text-slate-900 uppercase text-xs tracking-wider pt-3">Część II – Pytania otwarte (odpowiedz pełnym zdaniem)</h3>`;
-        data.openQuestions.forEach((q) => {
-          const pts = Number(q.points) || 2;
-          totalPoints += pts;
-          const qDiv = document.createElement('div');
-          qDiv.className = 'avoid-break';
-          qDiv.innerHTML = `
-            <p class="font-semibold text-slate-900">${qNum}. ${escapeHtml(q.question)} <span class="text-xs font-normal text-slate-500">(${pts} pkt)</span></p>
-            <div class="answer-lines"></div>
+        if (Array.isArray(data.glossary) && data.glossary.length > 0) {
+          const gloss = document.createElement('div');
+          gloss.className = 'glossary-box avoid-break';
+          gloss.innerHTML = `
+            <h3>Zapamiętaj (ważne pojęcia i daty)</h3>
+            <ul>
+              ${data.glossary.map((g) => `<li><strong>${escapeHtml(g.term)}:</strong> ${escapeHtml(g.definition)}</li>`).join('')}
+            </ul>
           `;
-          resTest.appendChild(qDiv);
+          notesBody.appendChild(gloss);
+        }
 
-          const kDiv = document.createElement('div');
-          kDiv.innerHTML = `<strong>${qNum}. (${pts} pkt)</strong> ${escapeHtml(q.modelAnswer)}`;
-          resKey.appendChild(kDiv);
-          qNum++;
-        });
+        // 2. Test i 3. Klucz odpowiedzi
+        const testBody = document.getElementById('testBody');
+        const keyBody = document.getElementById('keyBody');
+        testBody.innerHTML = '';
+        keyBody.innerHTML = '';
+
+        let questionNumber = 1;
+        let totalPoints = 0;
+
+        if (Array.isArray(data.closedQuestions) && data.closedQuestions.length > 0) {
+          const partTitle = document.createElement('h3');
+          partTitle.className = 'test-part-title';
+          partTitle.textContent = 'Część I – Pytania zamknięte (zaznacz jedną poprawną odpowiedź)';
+          testBody.appendChild(partTitle);
+
+          data.closedQuestions.forEach((q) => {
+            totalPoints += 1;
+            const qEl = document.createElement('div');
+            qEl.className = 'question-item avoid-break';
+            qEl.innerHTML = `
+              <p class="question-text">${questionNumber}. ${escapeHtml(q.question)} <span class="points-tag">(1 pkt)</span></p>
+              <div class="options-grid">
+                ${(q.options || []).map((opt) => `<div>${escapeHtml(opt)}</div>`).join('')}
+              </div>
+            `;
+            testBody.appendChild(qEl);
+
+            const kEl = document.createElement('div');
+            kEl.className = 'key-item avoid-break';
+            kEl.innerHTML = `<strong>${questionNumber}.</strong> Poprawna odpowiedź: <strong>${escapeHtml(q.correct)}</strong>${q.explanation ? ` — ${escapeHtml(q.explanation)}` : ''}`;
+            keyBody.appendChild(kEl);
+
+            questionNumber++;
+          });
+        }
+
+        if (Array.isArray(data.openQuestions) && data.openQuestions.length > 0) {
+          const partTitle = document.createElement('h3');
+          partTitle.className = 'test-part-title';
+          partTitle.textContent = 'Część II – Pytania otwarte (odpowiedz pełnym zdaniem)';
+          testBody.appendChild(partTitle);
+
+          data.openQuestions.forEach((q) => {
+            const pts = Number(q.points) || 2;
+            totalPoints += pts;
+
+            const qEl = document.createElement('div');
+            qEl.className = 'question-item avoid-break';
+            qEl.innerHTML = `
+              <p class="question-text">${questionNumber}. ${escapeHtml(q.question)} <span class="points-tag">(${pts} pkt)</span></p>
+              <div class="answer-lines">
+                <div class="answer-line"></div>
+                <div class="answer-line"></div>
+                <div class="answer-line"></div>
+                <div class="answer-line"></div>
+              </div>
+            `;
+            testBody.appendChild(qEl);
+
+            const kEl = document.createElement('div');
+            kEl.className = 'key-item avoid-break';
+            kEl.innerHTML = `<strong>${questionNumber}. (${pts} pkt)</strong> ${escapeHtml(q.modelAnswer)}`;
+            keyBody.appendChild(kEl);
+
+            questionNumber++;
+          });
+        }
+
+        document.getElementById('maxPoints').textContent = String(totalPoints);
+        printToolbar.classList.remove('hidden');
+        resultsContainer.classList.remove('hidden');
       }
 
-      document.getElementById('maxPoints').textContent = totalPoints;
-      printToolbar.classList.remove('hidden');
-      resultContainer.classList.remove('hidden');
-    }
+      // ==================== DRUKOWANIE ====================
+      includeKeyCheckbox.addEventListener('change', () => {
+        document.body.classList.toggle('hide-key-print', !includeKeyCheckbox.checked);
+      });
 
-    function showStatus(msg, type) {
-      statusBox.classList.remove('hidden', 'bg-blue-50', 'text-blue-800', 'bg-red-50', 'text-red-800', 'bg-emerald-50', 'text-emerald-800');
-      if (type === 'error') statusBox.classList.add('bg-red-50', 'text-red-800');
-      else if (type === 'success') statusBox.classList.add('bg-emerald-50', 'text-emerald-800');
-      else statusBox.classList.add('bg-blue-50', 'text-blue-800');
-      statusBox.textContent = msg;
-    }
+      printBtn.addEventListener('click', () => {
+        window.print();
+      });
 
-    function hideStatus() {
-      statusBox.classList.add('hidden');
-    }
+      // ==================== POMOCNICZE ====================
+      function showStatus(message, type) {
+        statusBox.className = `status-box ${type}`;
+        statusBox.textContent = message;
+      }
 
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
+      function hideStatus() {
+        statusBox.className = 'status-box hidden';
+        statusBox.textContent = '';
+      }
+
+      function escapeHtml(text) {
+        return String(text ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      init();
+    })();
   </script>
 </body>
 </html>
